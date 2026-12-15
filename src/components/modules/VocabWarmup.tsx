@@ -6,6 +6,7 @@ import {
   CardContent,
   Button,
   ProgressBar,
+  MascotBuddy,
   BookAIcon,
   TargetIcon,
   VolumeHighIcon,
@@ -72,7 +73,7 @@ function renderSentenceWithHighlight(sentence: string, word: string) {
     part.toLowerCase().startsWith(trimmed.toLowerCase()) ? (
       <span
         key={idx}
-        className="font-semibold text-accent bg-accent/10 px-1 rounded"
+        className="font-bold text-accent bg-tint-blue px-1.5 py-0.5 rounded-md"
       >
         {part}
       </span>
@@ -153,19 +154,22 @@ export function VocabWarmup({
 
   const categoryConfig: Record<
     WarmupVocabItem["category"],
-    { label: string; className: string }
+    { label: string; headerTint: string; badgeClass: string }
   > = {
     essential: {
       label: t.warmup.coreWords,
-      className: "bg-accent/15 text-accent border border-accent/25",
+      headerTint: "bg-tint-blue border-b-2 border-accent/20",
+      badgeClass: "bg-card text-accent border border-accent/30",
     },
     transferable: {
       label: t.warmup.usefulWords,
-      className: "bg-info/15 text-info border border-info/25",
+      headerTint: "bg-tint-mint border-b-2 border-mint/25",
+      badgeClass: "bg-card text-mint border border-mint/35",
     },
     extended: {
       label: t.warmup.extendedWords,
-      className: "bg-muted text-muted-foreground border border-border",
+      headerTint: "bg-tint-sun border-b-2 border-sun/30",
+      badgeClass: "bg-card text-sun border border-sun/35",
     },
   };
 
@@ -190,16 +194,16 @@ export function VocabWarmup({
 
   return (
     <div className="space-y-6">
-      {/* Module Header & Objectives Card */}
-      <Card>
-        <CardContent className="space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-accent/15 flex items-center justify-center shrink-0">
+      {/* Module Header, Mascot Cheer & Objectives Card */}
+      <div className="card-playful overflow-hidden">
+        <div className="bg-tint-blue bg-ocean-dots border-b-2 border-accent/20 p-5 sm:p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-card border-2 border-accent/30 flex items-center justify-center shrink-0">
                 <BookAIcon className="w-6 h-6 text-accent" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-foreground">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
                   {t.warmup.title}
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -208,14 +212,23 @@ export function VocabWarmup({
                 </p>
               </div>
             </div>
-          </div>
 
+            <MascotBuddy
+              variant="dolphin"
+              size="sm"
+              message={t.playful.mascotCheering}
+              className="md:max-w-xs"
+            />
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-6 space-y-5">
           {/* Compact Bilingual Learning Objectives Strip */}
           {objectives.length > 0 && (
-            <div className="rounded-xl bg-muted/60 border border-border p-4">
+            <div className="rounded-2xl bg-surface border-2 border-border p-4">
               <div className="flex items-center gap-2 mb-3">
                 <TargetIcon className="w-4 h-4 text-accent shrink-0" />
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="text-sm font-extrabold text-foreground">
                   {t.warmup.goalsTitle}
                 </h3>
               </div>
@@ -223,13 +236,13 @@ export function VocabWarmup({
                 {objectives.map((obj, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2.5 rounded-lg bg-card border border-border/70 px-3 py-2.5"
+                    className="flex items-start gap-2.5 rounded-xl bg-card border-2 border-border/80 px-3.5 py-2.5"
                   >
-                    <span className="w-5 h-5 rounded-full bg-accent/15 text-accent text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-tint-blue text-accent border border-accent/25 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                       {index + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground leading-snug">
+                      <p className="text-sm font-semibold text-foreground leading-snug">
                         {language === "zh" ? obj.zh : obj.en}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
@@ -243,17 +256,17 @@ export function VocabWarmup({
           )}
 
           {/* Filter & Progress Bar */}
-          <div className="space-y-3 pt-1">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FilterIcon className="w-4 h-4 text-muted-foreground" />
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`btn-tactile px-3.5 py-1.5 rounded-full text-xs font-bold border-2 cursor-pointer ${
                     filter === "all"
-                      ? "bg-accent text-white"
-                      : "bg-muted text-muted-foreground hover:text-foreground"
+                      ? "bg-accent text-white border-accent"
+                      : "bg-surface text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
                   {t.warmup.filterAll} ({sortedVocabulary.length})
@@ -261,10 +274,10 @@ export function VocabWarmup({
                 <button
                   type="button"
                   onClick={() => setFilter("shaky")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`btn-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border-2 cursor-pointer ${
                     filter === "shaky"
-                      ? "bg-warning text-white"
-                      : "bg-warning/15 text-warning hover:bg-warning/25"
+                      ? "bg-coral text-white border-coral"
+                      : "bg-tint-coral text-coral border-coral/35 hover:border-coral"
                   }`}
                 >
                   <FlagIcon className="w-3.5 h-3.5" />
@@ -272,14 +285,14 @@ export function VocabWarmup({
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 text-xs font-medium">
+              <div className="flex items-center gap-2.5 text-xs font-bold">
                 <span className="text-muted-foreground">
                   {t.warmup.progressLabel
                     .replace("{reviewed}", String(reviewedCount))
                     .replace("{total}", String(sortedVocabulary.length))}
                 </span>
                 {shakyCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning/15 text-warning font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tint-coral text-coral border border-coral/30">
                     <FlagIcon className="w-3 h-3" />
                     {t.warmup.shakyCount.replace("{count}", String(shakyCount))}
                   </span>
@@ -289,7 +302,7 @@ export function VocabWarmup({
 
             <ProgressBar
               value={progressPercent}
-              size="sm"
+              size="md"
               variant={progressPercent === 100 ? "success" : "default"}
             />
 
@@ -298,14 +311,14 @@ export function VocabWarmup({
               <span>{t.warmup.tapHint}</span>
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Vocabulary Cards Grid */}
       {visibleVocabulary.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               {t.warmup.shakyCount.replace("{count}", "0")}
             </p>
             <Button
@@ -318,7 +331,7 @@ export function VocabWarmup({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {visibleVocabulary.map((item) => {
             const key = normalizeKey(item.word);
             const currentStatus = statusByWord.get(key);
@@ -343,64 +356,70 @@ export function VocabWarmup({
                   : undefined;
 
             return (
-              <Card
+              <div
                 key={item.word}
-                padding="md"
-                className={`flex flex-col justify-between transition-colors ${
+                className={`card-playful overflow-hidden flex flex-col justify-between transition-colors ${
                   isShaky
-                    ? "border-warning/70 bg-warning/5"
+                    ? "border-coral"
                     : isKnown
-                      ? "border-success/40"
+                      ? "border-mint/70"
                       : ""
                 }`}
               >
-                <div className="space-y-3.5">
-                  {/* Top Badges Row */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-semibold ${cat.className}`}
-                      >
-                        {cat.label}
-                      </span>
-                      {item.cefrLevel && cefrStyle && (
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${cefrStyle}`}
-                        >
-                          {item.cefrLevel}
-                        </span>
-                      )}
-                      {item.partOfSpeech && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
-                          {item.partOfSpeech}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(item.word)}
-                      aria-label={t.vocabulary.playPronunciation}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                        speakingWord === item.word
-                          ? "bg-accent text-white"
-                          : "bg-muted text-foreground hover:bg-accent/15 hover:text-accent"
-                      }`}
+                {/* Tinted Category Header Strip */}
+                <div
+                  className={`px-5 py-3.5 flex items-center justify-between gap-2 flex-wrap ${
+                    isShaky
+                      ? "bg-tint-coral border-b-2 border-coral/30"
+                      : cat.headerTint
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${cat.badgeClass}`}
                     >
-                      <VolumeHighIcon className="w-3.5 h-3.5" />
-                      {item.pronunciation && (
-                        <span className="font-mono">{item.pronunciation}</span>
-                      )}
-                    </button>
+                      {cat.label}
+                    </span>
+                    {item.cefrLevel && cefrStyle && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold ${cefrStyle}`}
+                      >
+                        {item.cefrLevel}
+                      </span>
+                    )}
+                    {item.partOfSpeech && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-card text-muted-foreground border border-border">
+                        {item.partOfSpeech}
+                      </span>
+                    )}
                   </div>
 
+                  <button
+                    type="button"
+                    onClick={() => handleSpeak(item.word)}
+                    aria-label={t.vocabulary.playPronunciation}
+                    className={`btn-tactile inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border-2 cursor-pointer ${
+                      speakingWord === item.word
+                        ? "bg-accent text-white border-accent"
+                        : "bg-card text-foreground border-border hover:border-accent hover:text-accent"
+                    }`}
+                  >
+                    <VolumeHighIcon className="w-3.5 h-3.5" />
+                    {item.pronunciation && (
+                      <span className="font-mono">{item.pronunciation}</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Card Body */}
+                <div className="p-5 space-y-4 flex-1">
                   {/* Word + Definitions */}
                   <div>
-                    <h3 className="text-xl font-bold text-foreground tracking-tight">
+                    <h3 className="text-2xl font-extrabold text-foreground tracking-tight">
                       {item.word}
                     </h3>
                     {item.definitionCN && (
-                      <p className="text-base font-semibold text-foreground mt-1">
+                      <p className="text-base font-bold text-foreground mt-1">
                         {item.definitionCN}
                       </p>
                     )}
@@ -412,7 +431,7 @@ export function VocabWarmup({
                   {/* Collocations Pills */}
                   {item.collocations && item.collocations.length > 0 && (
                     <div>
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                         {t.warmup.collocations}
                       </span>
                       <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -421,7 +440,7 @@ export function VocabWarmup({
                             key={idx}
                             type="button"
                             onClick={() => handleSpeak(col)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-tint-blue text-accent border border-accent/20 hover:border-accent transition-colors cursor-pointer"
                           >
                             <span>{col}</span>
                           </button>
@@ -433,13 +452,13 @@ export function VocabWarmup({
                   {/* Synonyms */}
                   {item.synonyms && item.synonyms.length > 0 && (
                     <div className="flex items-center flex-wrap gap-1.5 text-xs">
-                      <span className="font-semibold text-muted-foreground">
+                      <span className="font-bold text-muted-foreground">
                         {t.warmup.synonyms}:
                       </span>
                       {item.synonyms.map((syn, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded-md bg-muted text-foreground font-medium"
+                          className="px-2.5 py-0.5 rounded-full bg-surface border border-border text-foreground font-semibold"
                         >
                           {syn}
                         </span>
@@ -447,16 +466,16 @@ export function VocabWarmup({
                     </div>
                   )}
 
-                  {/* Memory Tip */}
+                  {/* Cozy Sunny Memory Tip Callout */}
                   {memoryHookPrimary && (
-                    <div className="rounded-lg bg-warning/10 border border-warning/25 p-3">
-                      <div className="flex items-start gap-2">
-                        <LightbulbIcon className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+                    <div className="rounded-xl bg-tint-sun border-2 border-sun/35 p-3.5">
+                      <div className="flex items-start gap-2.5">
+                        <LightbulbIcon className="w-4 h-4 text-sun shrink-0 mt-0.5" />
                         <div className="min-w-0 text-xs leading-relaxed">
-                          <span className="font-semibold text-foreground mr-1">
+                          <span className="font-extrabold text-foreground mr-1">
                             {t.warmup.memoryTip}:
                           </span>
-                          <span className="text-foreground">
+                          <span className="text-foreground font-medium">
                             {memoryHookPrimary}
                           </span>
                           {memoryHookSecondary && (
@@ -471,8 +490,8 @@ export function VocabWarmup({
 
                   {/* Original Sentence */}
                   {item.originalSentence && (
-                    <div className="rounded-lg bg-muted/60 border border-border/70 p-3">
-                      <span className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                    <div className="rounded-xl bg-surface border border-border p-3.5">
+                      <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
                         {t.warmup.exampleSentence}
                       </span>
                       <p className="text-sm text-foreground leading-relaxed italic">
@@ -487,34 +506,34 @@ export function VocabWarmup({
                   )}
                 </div>
 
-                {/* 2-State Self-Tag Controls */}
-                <div className="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-border/70">
+                {/* Chunky Tactile 2-State Self-Tag Footer */}
+                <div className="grid grid-cols-2 gap-2.5 px-5 py-4 bg-surface/70 border-t-2 border-border/60">
                   <button
                     type="button"
                     onClick={() => handleSetStatus(item.word, "learning")}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`btn-tactile inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                       isKnown
-                        ? "bg-success/15 text-success border-success/40"
-                        : "bg-card text-foreground border-border hover:border-success/50 hover:text-success"
+                        ? "bg-tint-mint text-mint border-mint"
+                        : "bg-card text-foreground border-border hover:border-mint hover:text-mint"
                     }`}
                   >
-                    <CheckIcon className="w-3.5 h-3.5" />
+                    <CheckIcon className="w-4 h-4" />
                     {t.warmup.knowIt}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSetStatus(item.word, "shaky")}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`btn-tactile inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                       isShaky
-                        ? "bg-warning text-white border-warning"
-                        : "bg-card text-foreground border-border hover:border-warning/60 hover:text-warning"
+                        ? "bg-coral/15 text-coral border-coral"
+                        : "bg-card text-foreground border-border hover:border-coral hover:text-coral"
                     }`}
                   >
-                    <FlagIcon className="w-3.5 h-3.5" />
+                    <FlagIcon className="w-4 h-4" />
                     {isShaky ? t.warmup.markedShaky : t.warmup.markShaky}
                   </button>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

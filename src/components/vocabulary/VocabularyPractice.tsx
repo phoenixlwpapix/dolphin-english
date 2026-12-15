@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import Image from "next/image";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import {
-  Card,
-  CardContent,
   Button,
-  BookAIcon,
+  MascotBuddy,
+  ProgressBar,
   BookOpenIcon,
   VolumeHighIcon,
   ChevronRightIcon,
@@ -267,7 +267,6 @@ export function VocabularyPractice() {
     setIsFlipped(false);
   }, []);
 
-  // AI Sentence generation
   const handleGenerateSentences = useCallback(
     async (
       word: string,
@@ -304,15 +303,18 @@ export function VocabularyPractice() {
   const categoryLabels = {
     essential: {
       label: t.vocabulary.essential,
-      color: "bg-error/15 text-error",
+      badge: "bg-card text-accent border border-accent/30",
+      headerTint: "bg-tint-blue border-b-2 border-accent/20",
     },
     transferable: {
       label: t.vocabulary.transferable,
-      color: "bg-success/15 text-success",
+      badge: "bg-card text-mint border border-mint/35",
+      headerTint: "bg-tint-mint border-b-2 border-mint/25",
     },
     extended: {
       label: t.vocabulary.extended,
-      color: "bg-info/15 text-info",
+      badge: "bg-card text-sun border border-sun/35",
+      headerTint: "bg-tint-sun border-b-2 border-sun/30",
     },
   };
 
@@ -320,21 +322,24 @@ export function VocabularyPractice() {
     return (
       <div className="flex flex-col items-center justify-center py-32 animate-pulse">
         <div className="w-12 h-12 rounded-full border-4 border-accent/20 border-t-accent animate-spin mb-4" />
-        <p className="text-muted-foreground text-sm">{t.common.loading}</p>
+        <p className="text-muted-foreground text-sm font-semibold">
+          {t.common.loading}
+        </p>
       </div>
     );
   }
 
   if (allWords.length === 0) {
     return (
-      <div className="text-center py-32 bg-surface rounded-3xl border border-dashed border-border animate-slide-up">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary-100 flex items-center justify-center animate-pulse-soft">
-          <BookAIcon className="w-10 h-10 text-accent" />
-        </div>
-        <h3 className="text-2xl font-bold text-foreground mb-3">
-          {t.vocabPractice.noCourses}
-        </h3>
-        <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto">
+      <div className="bg-tint-blue bg-ocean-dots border-2 border-accent/25 border-b-4 rounded-2xl py-16 px-6 flex flex-col items-center text-center space-y-6 animate-slide-up">
+        <MascotBuddy
+          variant="mascot"
+          size="lg"
+          title={t.vocabPractice.noCourses}
+          message={t.playful.emptyVocabSpeech}
+          className="justify-center"
+        />
+        <p className="text-muted-foreground text-sm sm:text-base max-w-md">
           {t.vocabPractice.noCoursesDesc}
         </p>
       </div>
@@ -343,107 +348,144 @@ export function VocabularyPractice() {
 
   return (
     <div className="w-full space-y-6 animate-slide-up">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/60">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400">
-            <BookAIcon className="w-7 h-7" />
+      {/* Vibrant Dolphin Vocab Vault Top Banner */}
+      <section className="bg-tint-blue bg-ocean-dots border-2 border-accent/25 border-b-4 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-card border-2 border-accent/30 flex items-center justify-center shrink-0 p-1.5">
+              <Image
+                src="/dolphin-logo-2.png"
+                alt="Dolphin Vocab Vault"
+                width={56}
+                height={56}
+                className="w-12 h-12 object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                {t.playful.vocabVaultTitle}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {t.playful.vocabVaultSubtitle}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-3xl font-extrabold text-foreground tracking-tight">
-              {t.vocabPractice.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {language === "zh"
-                ? "重点攻克容易忘的 PET 词汇，结合词块搭配与 AI 语境测验彻底记牢"
-                : "Focus on shaky PET words with collocations, memory hooks, and AI context quizzes"}
-            </p>
+
+          {/* Colorful Tactile Stat Tiles */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("list");
+                handleStatusFilter("all");
+              }}
+              className={`btn-tactile flex flex-col items-center justify-center px-3.5 py-2.5 rounded-2xl border-2 cursor-pointer ${
+                statusFilter === "all"
+                  ? "bg-tint-sun border-sun text-foreground"
+                  : "bg-card border-sun/40 text-foreground hover:bg-tint-sun"
+              }`}
+            >
+              <span className="text-xl sm:text-2xl font-extrabold text-sun leading-none">
+                {totalWords}
+              </span>
+              <span className="text-[11px] font-bold text-muted-foreground mt-1">
+                {t.vocabPractice.totalWords}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode("list");
+                handleStatusFilter(statusFilter === "shaky" ? "all" : "shaky");
+              }}
+              className={`btn-tactile flex flex-col items-center justify-center px-3.5 py-2.5 rounded-2xl border-2 cursor-pointer ${
+                statusFilter === "shaky"
+                  ? "bg-coral text-white border-coral"
+                  : "bg-tint-coral border-coral/40 text-coral hover:border-coral"
+              }`}
+            >
+              <span className="text-xl sm:text-2xl font-extrabold leading-none flex items-center gap-1">
+                <FlagIcon className="w-4 h-4" />
+                {shakyWordsCount}
+              </span>
+              <span
+                className={`text-[11px] font-bold mt-1 ${
+                  statusFilter === "shaky"
+                    ? "text-white/90"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {t.vocabPractice.shakyWords}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode("list");
+                handleStatusFilter(
+                  statusFilter === "mastered" ? "all" : "mastered",
+                );
+              }}
+              className={`btn-tactile flex flex-col items-center justify-center px-3.5 py-2.5 rounded-2xl border-2 cursor-pointer ${
+                statusFilter === "mastered"
+                  ? "bg-mint text-white border-mint"
+                  : "bg-tint-mint border-mint/40 text-mint hover:border-mint"
+              }`}
+            >
+              <span className="text-xl sm:text-2xl font-extrabold leading-none flex items-center gap-1">
+                <CheckFilledIcon className="w-4 h-4" />
+                {masteredWordsCount}
+              </span>
+              <span
+                className={`text-[11px] font-bold mt-1 ${
+                  statusFilter === "mastered"
+                    ? "text-white/90"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {t.vocabPractice.masteredWords}
+              </span>
+            </button>
           </div>
         </div>
-
-        {/* Stats Pills */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            onClick={() => {
-              setMode("list");
-              handleStatusFilter("all");
-            }}
-            className="flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-muted rounded-xl border border-border text-sm font-semibold transition-all cursor-pointer"
-          >
-            <BookOpenIcon className="w-4 h-4 text-accent" />
-            <span className="text-muted-foreground">
-              {t.vocabPractice.totalWords}:
-            </span>
-            <span className="text-foreground">{totalWords}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setMode("list");
-              handleStatusFilter(statusFilter === "shaky" ? "all" : "shaky");
-            }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${
-              statusFilter === "shaky"
-                ? "bg-warning/20 border-warning text-warning"
-                : "bg-warning/10 border-warning/25 text-warning hover:bg-warning/15"
-            }`}
-          >
-            <FlagIcon className="w-4 h-4" />
-            <span>{t.vocabPractice.shakyWords}:</span>
-            <span>{shakyWordsCount}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setMode("list");
-              handleStatusFilter(
-                statusFilter === "mastered" ? "all" : "mastered",
-              );
-            }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${
-              statusFilter === "mastered"
-                ? "bg-success/20 border-success text-success"
-                : "bg-success/10 border-success/25 text-success hover:bg-success/15"
-            }`}
-          >
-            <CheckFilledIcon className="w-4 h-4" />
-            <span>{t.vocabPractice.masteredWords}:</span>
-            <span>{masteredWordsCount}</span>
-          </button>
-        </div>
-      </div>
+      </section>
 
       {/* Mode Switcher + Actions */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex bg-muted/60 p-1 rounded-2xl w-full sm:w-auto">
+        <div className="flex bg-card border-2 border-border p-1.5 rounded-2xl w-full sm:w-auto gap-1.5">
           <button
+            type="button"
             onClick={() => setMode("list")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`btn-tactile flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
               mode === "list"
-                ? "bg-surface text-foreground shadow-sm scale-[1.02]"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-accent text-white border-accent"
+                : "bg-surface text-muted-foreground border-transparent hover:text-foreground"
             }`}
           >
             <ClipboardListIcon className="w-4 h-4" />
             {t.vocabPractice.listMode}
           </button>
           <button
+            type="button"
             onClick={() => setMode("flashcard")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`btn-tactile flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
               mode === "flashcard"
-                ? "bg-surface text-foreground shadow-sm scale-[1.02]"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-accent text-white border-accent"
+                : "bg-surface text-muted-foreground border-transparent hover:text-foreground"
             }`}
           >
             <LayersIcon className="w-4 h-4" />
             {t.vocabPractice.flashcardMode}
           </button>
           <button
+            type="button"
             onClick={() => setMode("quiz")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`btn-tactile flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
               mode === "quiz"
-                ? "bg-surface text-foreground shadow-sm scale-[1.02]"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-accent text-white border-accent"
+                : "bg-surface text-muted-foreground border-transparent hover:text-foreground"
             }`}
           >
             <BrainIcon className="w-4 h-4" />
@@ -453,11 +495,12 @@ export function VocabularyPractice() {
 
         {mode === "flashcard" && (
           <button
+            type="button"
             onClick={handleShuffle}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`btn-tactile flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
               isShuffled
-                ? "bg-accent/10 text-accent border border-accent/20"
-                : "bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-transparent"
+                ? "bg-tint-blue text-accent border-accent"
+                : "bg-card text-muted-foreground border-border hover:text-foreground"
             }`}
           >
             <ShuffleIcon className="w-4 h-4" />
@@ -468,17 +511,17 @@ export function VocabularyPractice() {
 
       {/* Filters (shared between list & flashcard modes) */}
       {mode !== "quiz" && (
-        <div className="bg-surface p-4 rounded-2xl border border-border shadow-sm space-y-3">
+        <div className="card-playful p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             {mode === "list" ? (
               <div className="relative flex-1 max-w-sm">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder={t.vocabPractice.searchWords}
                   value={listSearchQuery}
                   onChange={(e) => setListSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-sm bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/50 text-foreground placeholder:text-muted-foreground transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-surface border-2 border-border rounded-xl focus:outline-none focus:border-accent text-foreground placeholder:text-muted-foreground transition-colors"
                 />
               </div>
             ) : (
@@ -489,7 +532,7 @@ export function VocabularyPractice() {
               <select
                 value={courseFilter}
                 onChange={(e) => handleCourseFilter(e.target.value)}
-                className="px-3 py-2 text-sm bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/50 text-foreground transition-all cursor-pointer min-w-[160px]"
+                className="px-3.5 py-2.5 text-sm font-semibold bg-surface border-2 border-border rounded-xl focus:outline-none focus:border-accent text-foreground transition-colors cursor-pointer min-w-[160px]"
               >
                 <option value="all">
                   {t.vocabPractice.allCourses} ({totalWords})
@@ -501,16 +544,17 @@ export function VocabularyPractice() {
                 ))}
               </select>
 
-              <div className="h-6 w-px bg-border hidden md:block" />
+              <div className="h-6 w-0.5 bg-border hidden md:block" />
 
               {/* Category filter pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
                 <button
+                  type="button"
                   onClick={() => handleCategoryFilter("all")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border-2 transition-colors cursor-pointer ${
                     categoryFilter === "all"
-                      ? "bg-accent text-white shadow-sm"
-                      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-accent text-white border-accent"
+                      : "bg-surface text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
                   {t.vocabPractice.allCategories}
@@ -519,11 +563,12 @@ export function VocabularyPractice() {
                   (cat) => (
                     <button
                       key={cat}
+                      type="button"
                       onClick={() => handleCategoryFilter(cat)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border-2 transition-colors cursor-pointer ${
                         categoryFilter === cat
-                          ? "bg-accent text-white shadow-sm"
-                          : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          ? "bg-accent text-white border-accent"
+                          : "bg-surface text-muted-foreground border-border hover:text-foreground"
                       }`}
                     >
                       {categoryLabels[cat].label}
@@ -535,8 +580,8 @@ export function VocabularyPractice() {
           </div>
 
           {/* Mastery status filter row */}
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground mr-1">
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t-2 border-border/50">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-muted-foreground mr-1">
               <FilterIcon className="w-3.5 h-3.5" />
               {t.vocabPractice.masteryStatus}:
             </span>
@@ -551,18 +596,19 @@ export function VocabularyPractice() {
               const isActive = statusFilter === item.id;
               const activeClass =
                 item.id === "shaky"
-                  ? "bg-warning text-white"
+                  ? "bg-coral text-white border-coral"
                   : item.id === "mastered"
-                    ? "bg-success text-white"
-                    : "bg-accent text-white";
+                    ? "bg-mint text-white border-mint"
+                    : "bg-accent text-white border-accent";
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => handleStatusFilter(item.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-extrabold border-2 transition-colors cursor-pointer ${
                     isActive
-                      ? `${activeClass} shadow-sm`
-                      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? activeClass
+                      : "bg-surface text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -603,7 +649,7 @@ export function VocabularyPractice() {
       {mode === "list" && (
         <div className="space-y-4">
           {searchedListWords.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {searchedListWords.map((vocab) => {
                 const isShaky = vocab.status === "shaky";
                 const isMastered = vocab.status === "mastered";
@@ -612,71 +658,75 @@ export function VocabularyPractice() {
                     ? vocab.memoryTipZH || vocab.memoryTip
                     : vocab.memoryTip || vocab.memoryTipZH;
 
-                const catBorder =
-                  isShaky
-                    ? "border-l-[6px] border-l-warning"
-                    : vocab.category === "essential"
-                      ? "border-l-[6px] border-l-error/70"
-                      : vocab.category === "transferable"
-                        ? "border-l-[6px] border-l-success/70"
-                        : "border-l-[6px] border-l-info/70";
-
                 return (
-                  <Card
+                  <div
                     key={`${vocab.courseId}-${vocab.word}`}
-                    className={`border border-border/70 hover:border-accent/40 bg-surface hover:shadow-xl hover:shadow-accent/5 transition-all duration-300 rounded-2xl flex flex-col justify-between overflow-hidden ${catBorder}`}
+                    className={`card-playful overflow-hidden flex flex-col justify-between transition-colors ${
+                      isShaky
+                        ? "border-coral"
+                        : isMastered
+                          ? "border-mint/70"
+                          : ""
+                    }`}
                   >
-                    <CardContent className="p-6 space-y-4 flex-1">
-                      {/* Card Header */}
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-baseline gap-2">
-                            <h4 className="text-2xl font-bold text-foreground font-sans tracking-tight">
-                              {vocab.word}
-                            </h4>
-                            {vocab.partOfSpeech && (
-                              <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-semibold">
-                                {vocab.partOfSpeech}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground font-medium">
-                            {vocab.pronunciation}
-                          </p>
+                    {/* Tinted Top Strip */}
+                    <div
+                      className={`px-5 py-3.5 flex items-start justify-between gap-3 ${
+                        isShaky
+                          ? "bg-tint-coral border-b-2 border-coral/30"
+                          : categoryLabels[vocab.category].headerTint
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <h4 className="text-2xl font-extrabold text-foreground tracking-tight">
+                            {vocab.word}
+                          </h4>
+                          {vocab.partOfSpeech && (
+                            <span className="px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground text-xs font-bold">
+                              {vocab.partOfSpeech}
+                            </span>
+                          )}
                         </div>
-                        <button
-                          onClick={(e) =>
-                            handlePlayPronunciation(vocab.word, e)
-                          }
-                          className="p-2 rounded-lg bg-primary-50 dark:bg-primary-900/40 hover:bg-primary-100 dark:hover:bg-primary-900/60 text-accent transition-colors cursor-pointer border border-border"
-                          title={t.vocabulary.playPronunciation}
-                        >
-                          <VolumeHighIcon className="w-4 h-4" />
-                        </button>
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {vocab.pronunciation}
+                        </p>
                       </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handlePlayPronunciation(vocab.word, e)}
+                        className="btn-tactile p-2.5 rounded-xl bg-card border-2 border-border hover:border-accent text-accent cursor-pointer shrink-0"
+                        title={t.vocabulary.playPronunciation}
+                        aria-label={t.vocabulary.playPronunciation}
+                      >
+                        <VolumeHighIcon className="w-4 h-4" />
+                      </button>
+                    </div>
 
+                    {/* Body */}
+                    <div className="p-5 space-y-4 flex-1">
                       {/* Tags */}
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <span
-                          className={`px-2 py-0.5 rounded-full font-semibold ${categoryLabels[vocab.category].color}`}
+                          className={`px-2.5 py-0.5 rounded-full font-bold ${categoryLabels[vocab.category].badge}`}
                         >
                           {categoryLabels[vocab.category].label}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full border border-border text-[10px] font-bold text-muted-foreground uppercase">
+                        <span className="px-2.5 py-0.5 rounded-full bg-surface border border-border text-[10px] font-extrabold text-muted-foreground uppercase">
                           {vocab.cefrLevel ?? vocab.difficulty}
                         </span>
                         {vocab.mistakes > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-error/10 text-error font-semibold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-tint-coral text-coral border border-coral/30 font-bold">
                             {t.vocabPractice.mistakesCount.replace(
                               "{count}",
                               String(vocab.mistakes),
                             )}
                           </span>
                         )}
-                        <span className="flex items-center gap-1 text-muted-foreground bg-muted/60 px-2.5 py-0.5 rounded-full font-medium">
+                        <span className="flex items-center gap-1 text-muted-foreground bg-surface border border-border px-2.5 py-0.5 rounded-full font-semibold">
                           <BookOpenIcon className="w-3.5 h-3.5 shrink-0" />
                           <span
-                            className="truncate max-w-[120px]"
+                            className="truncate max-w-[130px]"
                             title={vocab.courseTitle}
                           >
                             {vocab.courseTitle}
@@ -685,45 +735,47 @@ export function VocabularyPractice() {
                       </div>
 
                       {/* Definitions */}
-                      <div className="space-y-1.5 border-t border-border/50 pt-3">
-                        <p className="text-base text-foreground font-semibold leading-snug">
-                          {vocab.definition}
-                        </p>
+                      <div className="space-y-1">
                         {vocab.definitionCN && (
-                          <p className="text-sm text-muted-foreground font-medium leading-snug">
+                          <p className="text-base text-foreground font-bold leading-snug">
                             {vocab.definitionCN}
                           </p>
                         )}
+                        <p className="text-sm text-muted-foreground font-medium leading-snug">
+                          {vocab.definition}
+                        </p>
                       </div>
 
                       {/* V2 Collocations */}
                       {vocab.collocations && vocab.collocations.length > 0 && (
                         <div className="space-y-1.5">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                          <p className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider">
                             {t.vocabPractice.collocations}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {vocab.collocations.map((col, idx) => (
-                              <span
+                              <button
                                 key={idx}
-                                className="px-2.5 py-1 rounded-lg bg-accent/10 text-accent text-xs font-semibold"
+                                type="button"
+                                onClick={(e) => handlePlayPronunciation(col, e)}
+                                className="px-2.5 py-1 rounded-full bg-tint-blue text-accent border border-accent/20 hover:border-accent text-xs font-bold transition-colors cursor-pointer"
                               >
                                 {col}
-                              </span>
+                              </button>
                             ))}
                           </div>
                         </div>
                       )}
 
-                      {/* V2 Memory Tip */}
+                      {/* Sunny Memory Tip */}
                       {tipText && (
-                        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 flex items-start gap-2">
-                          <LightbulbIcon className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+                        <div className="p-3.5 rounded-xl bg-tint-sun border-2 border-sun/35 flex items-start gap-2.5">
+                          <LightbulbIcon className="w-4 h-4 text-sun shrink-0 mt-0.5" />
                           <div className="space-y-0.5">
-                            <p className="text-[10px] text-warning uppercase font-bold tracking-wider">
+                            <p className="text-[10px] text-sun uppercase font-extrabold tracking-wider">
                               {t.vocabPractice.memoryTip}
                             </p>
-                            <p className="text-xs text-foreground leading-relaxed">
+                            <p className="text-xs text-foreground font-medium leading-relaxed">
                               {tipText}
                             </p>
                           </div>
@@ -731,11 +783,11 @@ export function VocabularyPractice() {
                       )}
 
                       {/* Example sentence */}
-                      <div className="p-3 bg-accent/5 rounded-xl border-l-2 border-accent/40 border border-border/30">
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">
+                      <div className="p-3.5 bg-surface rounded-xl border border-border">
+                        <p className="text-[10px] text-muted-foreground uppercase font-extrabold tracking-wider mb-1">
                           {t.vocabulary.example}
                         </p>
-                        <p className="text-sm text-foreground/90 italic leading-relaxed font-handwriting">
+                        <p className="text-sm text-foreground italic leading-relaxed">
                           &ldquo;{vocab.originalSentence}&rdquo;
                         </p>
                       </div>
@@ -744,21 +796,22 @@ export function VocabularyPractice() {
                       <div className="pt-1">
                         {aiSentencesWord === vocab.word &&
                         aiSentences.length > 0 ? (
-                          <div className="space-y-2 border-t border-dashed border-border pt-3 animate-slide-up">
+                          <div className="space-y-2 border-t-2 border-dashed border-border pt-3 animate-slide-up">
                             {aiSentences.map((s, i) => (
                               <div
                                 key={i}
-                                className="p-2.5 bg-accent/5 rounded-lg border border-accent/10"
+                                className="p-3 bg-tint-blue/70 rounded-xl border border-accent/20"
                               >
-                                <p className="text-xs text-foreground font-medium mb-0.5">
+                                <p className="text-xs text-foreground font-semibold mb-0.5">
                                   {s.en}
                                 </p>
-                                <p className="text-[10px] text-muted-foreground font-medium">
+                                <p className="text-[11px] text-muted-foreground font-medium">
                                   {s.zh}
                                 </p>
                               </div>
                             ))}
                             <button
+                              type="button"
                               onClick={() =>
                                 handleGenerateSentences(
                                   vocab.word,
@@ -767,7 +820,7 @@ export function VocabularyPractice() {
                                 )
                               }
                               disabled={aiSentencesLoading}
-                              className="text-[10px] text-accent hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              className="text-xs text-accent hover:underline font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                             >
                               <SparklesIcon className="w-3.5 h-3.5" />
                               {aiSentencesLoading
@@ -777,6 +830,7 @@ export function VocabularyPractice() {
                           </div>
                         ) : (
                           <button
+                            type="button"
                             onClick={() =>
                               handleGenerateSentences(
                                 vocab.word,
@@ -788,7 +842,7 @@ export function VocabularyPractice() {
                               aiSentencesLoading &&
                               aiSentencesWord === vocab.word
                             }
-                            className="flex items-center gap-1 text-[10px] font-semibold text-accent hover:underline cursor-pointer disabled:opacity-50"
+                            className="flex items-center gap-1.5 text-xs font-bold text-accent hover:underline cursor-pointer disabled:opacity-50"
                           >
                             <SparklesIcon className="w-3.5 h-3.5" />
                             {aiSentencesLoading &&
@@ -798,15 +852,16 @@ export function VocabularyPractice() {
                           </button>
                         )}
                       </div>
-                    </CardContent>
+                    </div>
 
-                    {/* Footer Mastery Controls */}
-                    <div className="px-6 py-3 bg-muted/40 border-t border-border/50 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-muted-foreground font-semibold">
+                    {/* Chunky Footer Mastery Controls */}
+                    <div className="px-5 py-3.5 bg-surface/80 border-t-2 border-border/60 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-muted-foreground font-bold">
                         {t.vocabPractice.masteryStatus}
                       </span>
                       <div className="flex items-center gap-2">
                         <button
+                          type="button"
                           onClick={(e) =>
                             handleSetStatus(
                               vocab,
@@ -814,16 +869,17 @@ export function VocabularyPractice() {
                               e,
                             )
                           }
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          className={`btn-tactile inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                             isShaky
-                              ? "bg-warning/20 text-warning border border-warning/40"
-                              : "bg-surface text-muted-foreground border border-border hover:border-warning/40 hover:text-warning"
+                              ? "bg-coral text-white border-coral"
+                              : "bg-card text-muted-foreground border-border hover:border-coral hover:text-coral"
                           }`}
                         >
-                          <FlagIcon className="w-3 h-3" />
+                          <FlagIcon className="w-3.5 h-3.5" />
                           {t.vocabPractice.shaky}
                         </button>
                         <button
+                          type="button"
                           onClick={(e) =>
                             handleSetStatus(
                               vocab,
@@ -831,25 +887,27 @@ export function VocabularyPractice() {
                               e,
                             )
                           }
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          className={`btn-tactile inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                             isMastered
-                              ? "bg-success/15 text-success border border-success/30 hover:bg-success/20"
-                              : "bg-surface text-muted-foreground border border-border hover:border-success/40 hover:text-success"
+                              ? "bg-tint-mint text-mint border-mint"
+                              : "bg-card text-muted-foreground border-border hover:border-mint hover:text-mint"
                           }`}
                         >
-                          <CheckFilledIcon className="w-3 h-3" />
+                          <CheckFilledIcon className="w-3.5 h-3.5" />
                           {t.vocabPractice.mastered}
                         </button>
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 );
               })}
             </div>
           ) : (
-            <div className="text-center py-20 bg-surface rounded-2xl border border-dashed border-border w-full">
-              <SearchIcon className="w-10 h-10 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-muted-foreground">{t.home.noResults}</p>
+            <div className="card-playful text-center py-16 px-6 space-y-3">
+              <SearchIcon className="w-10 h-10 text-muted-foreground/50 mx-auto" />
+              <p className="text-muted-foreground font-semibold">
+                {t.home.noResults}
+              </p>
             </div>
           )}
         </div>
@@ -861,91 +919,94 @@ export function VocabularyPractice() {
           {filteredWords.length > 0 && currentWord ? (
             <div className="space-y-4">
               {/* Progress indicator */}
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground font-bold">
                 <span>
                   {safeIndex + 1} / {filteredWords.length}
                 </span>
                 <div className="flex items-center gap-2 flex-wrap justify-end">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-semibold ${categoryLabels[currentWord.category].color}`}
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${categoryLabels[currentWord.category].badge}`}
                   >
                     {categoryLabels[currentWord.category].label}
                   </span>
                   {currentWord.status === "shaky" && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-tint-coral text-coral border border-coral/35">
                       <FlagIcon className="w-3 h-3" />
                       {t.vocabPractice.shaky}
                     </span>
                   )}
-                  <span className="text-xs">
+                  <span className="text-xs font-semibold">
                     {t.vocabPractice.fromCourse}: {currentWord.courseTitle}
                   </span>
                 </div>
               </div>
 
-              {/* Progress bar */}
-              <div className="h-1.5 bg-muted/60 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-accent rounded-full transition-all duration-300"
-                  style={{
-                    width: `${((safeIndex + 1) / filteredWords.length) * 100}%`,
-                  }}
-                />
-              </div>
+              <ProgressBar
+                value={((safeIndex + 1) / filteredWords.length) * 100}
+                size="md"
+              />
 
-              {/* Word Card */}
-              <Card
-                className={`border-2 transition-colors ${isFlipped ? "border-accent/40" : "border-border hover:border-accent/30"}`}
+              {/* Playful Tactile Flashcard */}
+              <div
+                className={`card-playful overflow-hidden transition-colors ${
+                  isFlipped ? "border-accent" : "hover:border-accent/50"
+                }`}
               >
-                <CardContent
-                  className="flex items-center gap-4 py-6 px-8 cursor-pointer select-none"
+                <div
+                  className="bg-tint-blue/50 flex items-center gap-4 py-6 px-6 sm:px-8 cursor-pointer select-none"
                   onClick={handleFlip}
                 >
                   <div className="flex-1 flex flex-wrap items-center gap-3">
-                    <h3 className="text-3xl font-bold text-foreground font-handwriting">
+                    <h3 className="text-3xl font-extrabold text-foreground font-handwriting">
                       {currentWord.word}
                     </h3>
                     {currentWord.partOfSpeech && (
-                      <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-semibold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-foreground text-xs font-bold">
                         {currentWord.partOfSpeech}
                       </span>
                     )}
-                    <p className="text-base text-muted-foreground">
+                    <p className="text-sm text-muted-foreground font-mono">
                       {currentWord.pronunciation}
                     </p>
                     {currentWord.status === "mastered" && (
-                      <CheckFilledIcon className="w-5 h-5 text-success" />
+                      <CheckFilledIcon className="w-5 h-5 text-mint" />
                     )}
                   </div>
                   <button
+                    type="button"
                     onClick={(e) =>
                       handlePlayPronunciation(currentWord.word, e)
                     }
-                    className="p-2.5 rounded-full bg-primary-100 hover:bg-primary-200 dark:bg-primary-900/40 transition-colors shrink-0 cursor-pointer"
+                    className="btn-tactile p-2.5 rounded-xl bg-card border-2 border-border hover:border-accent text-accent shrink-0 cursor-pointer"
+                    aria-label={t.vocabulary.playPronunciation}
                   >
-                    <VolumeHighIcon className="w-5 h-5 text-accent" />
+                    <VolumeHighIcon className="w-5 h-5" />
                   </button>
                   <ChevronDownIcon
-                    className={`w-5 h-5 text-muted-foreground transition-transform duration-300 shrink-0 ${isFlipped ? "rotate-180" : ""}`}
+                    className={`w-5 h-5 text-muted-foreground transition-transform duration-300 shrink-0 ${
+                      isFlipped ? "rotate-180" : ""
+                    }`}
                   />
-                </CardContent>
+                </div>
 
                 {/* Expandable details */}
                 <div
-                  className={`grid transition-all duration-300 ${isFlipped ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  className={`grid transition-[grid-template-rows] duration-300 ${
+                    isFlipped ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-8 pb-6 space-y-4 border-t border-border pt-4">
+                    <div className="px-6 sm:px-8 pb-6 space-y-4 border-t-2 border-border pt-5">
                       {/* Definition */}
                       <div className="text-center space-y-1">
-                        <p className="text-lg font-medium text-foreground">
-                          {currentWord.definition}
-                        </p>
                         {currentWord.definitionCN && (
-                          <p className="text-base text-muted-foreground">
+                          <p className="text-xl font-extrabold text-foreground">
                             {currentWord.definitionCN}
                           </p>
                         )}
+                        <p className="text-base font-medium text-muted-foreground">
+                          {currentWord.definition}
+                        </p>
                       </div>
 
                       {/* Collocations */}
@@ -953,21 +1014,23 @@ export function VocabularyPractice() {
                         currentWord.collocations.length > 0 && (
                           <div className="flex flex-wrap justify-center gap-2">
                             {currentWord.collocations.map((col, idx) => (
-                              <span
+                              <button
                                 key={idx}
-                                className="px-2.5 py-1 rounded-lg bg-accent/10 text-accent text-xs font-semibold"
+                                type="button"
+                                onClick={(e) => handlePlayPronunciation(col, e)}
+                                className="px-3 py-1 rounded-full bg-tint-blue text-accent border border-accent/25 text-xs font-bold cursor-pointer"
                               >
                                 {col}
-                              </span>
+                              </button>
                             ))}
                           </div>
                         )}
 
-                      {/* Memory Tip */}
+                      {/* Sunny Memory Tip */}
                       {(currentWord.memoryTipZH || currentWord.memoryTip) && (
-                        <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl flex items-start gap-2 text-left">
-                          <LightbulbIcon className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-                          <p className="text-xs text-foreground leading-relaxed">
+                        <div className="p-3.5 bg-tint-sun border-2 border-sun/35 rounded-xl flex items-start gap-2.5 text-left">
+                          <LightbulbIcon className="w-4 h-4 text-sun shrink-0 mt-0.5" />
+                          <p className="text-xs text-foreground font-medium leading-relaxed">
                             {language === "zh"
                               ? currentWord.memoryTipZH || currentWord.memoryTip
                               : currentWord.memoryTip ||
@@ -977,11 +1040,11 @@ export function VocabularyPractice() {
                       )}
 
                       {/* Original sentence */}
-                      <div className="p-3 bg-muted/40 rounded-xl text-center">
-                        <p className="text-xs text-muted-foreground uppercase mb-1 font-semibold">
+                      <div className="p-4 bg-surface border border-border rounded-xl text-center">
+                        <p className="text-xs text-muted-foreground uppercase mb-1 font-extrabold">
                           {t.vocabulary.example}
                         </p>
-                        <p className="text-accent italic">
+                        <p className="text-foreground font-medium italic">
                           &ldquo;{currentWord.originalSentence}&rdquo;
                         </p>
                       </div>
@@ -989,6 +1052,7 @@ export function VocabularyPractice() {
                       {/* AI Sentences Button */}
                       <div className="flex justify-center">
                         <button
+                          type="button"
                           onClick={() =>
                             handleGenerateSentences(
                               currentWord.word,
@@ -997,7 +1061,7 @@ export function VocabularyPractice() {
                             )
                           }
                           disabled={aiSentencesLoading}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 transition-all disabled:opacity-50 cursor-pointer"
+                          className="btn-tactile flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-tint-blue text-accent border-2 border-accent/25 hover:border-accent disabled:opacity-50 cursor-pointer"
                         >
                           <SparklesIcon className="w-3.5 h-3.5" />
                           {aiSentencesLoading
@@ -1015,9 +1079,9 @@ export function VocabularyPractice() {
                             {aiSentences.map((s, i) => (
                               <div
                                 key={i}
-                                className="p-3 bg-accent/5 rounded-lg border border-accent/10 text-left"
+                                className="p-3.5 bg-tint-blue/60 rounded-xl border border-accent/20 text-left"
                               >
-                                <p className="text-sm text-foreground mb-1">
+                                <p className="text-sm font-semibold text-foreground mb-1">
                                   {s.en}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
@@ -1030,48 +1094,42 @@ export function VocabularyPractice() {
 
                       {aiSentencesError &&
                         aiSentencesWord === currentWord.word && (
-                          <p className="text-xs text-error text-center">
+                          <p className="text-xs text-coral font-bold text-center">
                             {t.vocabPractice.aiSentencesError}
                           </p>
                         )}
                     </div>
                   </div>
                 </div>
-              </Card>
+              </div>
 
-              {/* Controls */}
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={handlePrev}
-                  className="rounded-xl cursor-pointer"
-                >
-                  <ChevronLeftIcon className="w-5 h-5" />
+              {/* Chunky Controls */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <Button variant="secondary" onClick={handlePrev} size="sm">
+                  <ChevronLeftIcon className="w-4 h-4" />
                   {t.vocabPractice.prevWord}
                 </Button>
 
-                <Button
-                  variant="outline"
+                <button
+                  type="button"
                   onClick={() =>
                     handleSetStatus(
                       currentWord,
                       currentWord.status === "shaky" ? "learning" : "shaky",
                     )
                   }
-                  className={`rounded-xl px-4 cursor-pointer ${
+                  className={`btn-tactile inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
                     currentWord.status === "shaky"
-                      ? "border-warning bg-warning/15 text-warning"
-                      : "hover:border-warning hover:text-warning"
+                      ? "bg-coral text-white border-coral"
+                      : "bg-tint-coral text-coral border-coral/40 hover:border-coral"
                   }`}
                 >
-                  <FlagIcon className="w-4 h-4 mr-1" />
+                  <FlagIcon className="w-4 h-4" />
                   {t.vocabPractice.markShaky}
-                </Button>
+                </button>
 
-                <Button
-                  variant={
-                    currentWord.status === "mastered" ? "secondary" : "primary"
-                  }
+                <button
+                  type="button"
                   onClick={() =>
                     handleSetStatus(
                       currentWord,
@@ -1080,27 +1138,29 @@ export function VocabularyPractice() {
                         : "mastered",
                     )
                   }
-                  className="rounded-xl px-5 cursor-pointer"
+                  className={`btn-tactile inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
+                    currentWord.status === "mastered"
+                      ? "bg-tint-mint text-mint border-mint"
+                      : "bg-mint text-white border-mint"
+                  }`}
                 >
-                  <CheckFilledIcon className="w-4 h-4 mr-1" />
+                  <CheckFilledIcon className="w-4 h-4" />
                   {currentWord.status === "mastered"
                     ? t.vocabPractice.mastered
                     : t.vocabPractice.markMastered}
-                </Button>
+                </button>
 
-                <Button
-                  variant="secondary"
-                  onClick={handleNext}
-                  className="rounded-xl cursor-pointer"
-                >
+                <Button variant="secondary" onClick={handleNext} size="sm">
                   {t.vocabPractice.nextWord}
-                  <ChevronRightIcon className="w-5 h-5" />
+                  <ChevronRightIcon className="w-4 h-4" />
                 </Button>
               </div>
             </div>
           ) : (
-            <div className="text-center py-16 bg-surface rounded-2xl border border-dashed border-border">
-              <p className="text-muted-foreground">{t.home.noResults}</p>
+            <div className="card-playful text-center py-16">
+              <p className="text-muted-foreground font-semibold">
+                {t.home.noResults}
+              </p>
             </div>
           )}
         </div>

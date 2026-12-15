@@ -4,31 +4,33 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
     variant?: 'default' | 'elevated' | 'outlined'
     padding?: 'none' | 'sm' | 'md' | 'lg'
     interactive?: boolean
+    hover?: boolean
 }
 
 const variantClasses = {
-    default: 'bg-surface border border-border',
-    elevated: 'bg-surface border border-border shadow-md',
-    outlined: 'bg-transparent border-2 border-border',
+    default: 'bg-card border-2 border-border border-b-4',
+    elevated: 'bg-card border-2 border-border border-b-4 shadow-md',
+    outlined: 'bg-surface border-2 border-border',
 }
 
 const paddingClasses = {
     none: '',
     sm: 'p-4',
-    md: 'p-6', // Generous padding
+    md: 'p-6',
     lg: 'p-8',
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-    ({ className = '', variant = 'default', padding = 'md', interactive = false, children, ...props }, ref) => {
+    ({ className = '', variant = 'default', padding = 'md', interactive = false, hover = false, children, ...props }, ref) => {
+        const isInteractive = interactive || hover
         return (
             <div
                 ref={ref}
                 className={`
-          rounded-lg
+          rounded-2xl
           ${variantClasses[variant]}
           ${paddingClasses[padding]}
-          ${interactive ? 'group cursor-pointer hover:border-accent transition-all duration-200' : ''}
+          ${isInteractive ? 'group cursor-pointer card-playful-interactive' : ''}
           ${className}
         `}
                 {...props}

@@ -1,28 +1,60 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
 import { Header } from "@/components/layout";
 import {
-  Button,
-  Card,
-  CardContent,
-  ChevronLeftIcon,
-  ClockIcon,
-  CheckCircleIcon,
-  BookOpenIcon,
+  ArrowRightIcon,
   BookAIcon,
-  PuzzleIcon,
+  BookOpenIcon,
+  Button,
+  CheckCircleIcon,
+  ChevronLeftIcon,
   ClipboardListIcon,
-  SparklesIcon,
-  TrashIcon,
+  ClockIcon,
   ConfirmModal,
+  MascotBuddy,
+  PuzzleIcon,
+  RocketIcon,
+  SparklesIcon,
+  StarIcon,
+  TrashIcon,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { DIFFICULTY_CONFIG, MODULE_TIMES } from "@/lib/constants";
-import { useState } from "react";
+
+function getCefrCrestClasses(difficulty: string): {
+  pill: string;
+  dot: string;
+} {
+  const normalized = difficulty.toUpperCase();
+  if (normalized.startsWith("A")) {
+    return {
+      pill: "bg-tint-mint border-mint/50 text-foreground",
+      dot: "bg-mint",
+    };
+  }
+  if (normalized === "B1" || normalized === "B1+") {
+    return {
+      pill: "bg-tint-blue border-accent/50 text-foreground",
+      dot: "bg-accent",
+    };
+  }
+  if (normalized.startsWith("B2")) {
+    return {
+      pill: "bg-tint-sun border-sun/55 text-foreground",
+      dot: "bg-sun",
+    };
+  }
+  return {
+    pill: "bg-tint-coral border-coral/50 text-foreground",
+    dot: "bg-coral",
+  };
+}
 
 export default function CoursePreviewPage() {
   const params = useParams();
@@ -71,7 +103,7 @@ export default function CoursePreviewPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-accent/20 border-t-accent" />
       </div>
     );
   }
@@ -80,20 +112,26 @@ export default function CoursePreviewPage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="container mx-auto px-4 py-8">
-          <Card className="py-16 text-center">
-            <CardContent>
-              <h2 className="text-xl font-semibold text-foreground mb-2">
-                {t.common.error}
-              </h2>
-              <p className="text-muted-foreground mb-4">
-                {language === "zh"
+        <main className="container mx-auto px-4 py-12 max-w-2xl">
+          <div className="card-playful p-10 flex flex-col items-center text-center">
+            <MascotBuddy
+              variant="mascot"
+              size="md"
+              title={t.common.error}
+              message={
+                language === "zh"
                   ? "课程不存在或已被删除"
-                  : "Course not found or has been deleted"}
-              </p>
-              <Button onClick={() => router.push("/")}>{t.common.back}</Button>
-            </CardContent>
-          </Card>
+                  : "Course not found or has been deleted"
+              }
+              className="flex-col sm:flex-row"
+            />
+            <Button
+              onClick={() => router.push("/")}
+              className="btn-tactile mt-6 rounded-xl font-bold"
+            >
+              {t.common.back}
+            </Button>
+          </div>
         </main>
       </div>
     );
@@ -101,9 +139,7 @@ export default function CoursePreviewPage() {
 
   const difficultyKey = preview.difficulty as keyof typeof DIFFICULTY_CONFIG;
   const difficultyConfig = DIFFICULTY_CONFIG[difficultyKey];
-  const badgeStyle = difficultyConfig
-    ? `${difficultyConfig.color} border border-current/20`
-    : "text-muted-foreground bg-muted border-border";
+  const cefrCrest = getCefrCrestClasses(preview.difficulty);
 
   const totalMinutes = MODULE_TIMES.reduce((a, b) => a + b, 0);
   const isV2 = (preview.schemaVersion ?? 1) >= 2;
@@ -113,91 +149,116 @@ export default function CoursePreviewPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-14">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 mt-4">
+      <main className="container mx-auto px-4 py-8 mt-2">
         <div className="max-w-3xl mx-auto">
-          <Card className="overflow-hidden">
-            {/* Header section */}
-            <div className="bg-primary-50 dark:bg-primary-900/20 p-6 md:p-8 border-b border-border">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="-ml-3 mb-4 group text-muted-foreground hover:text-foreground font-medium transition-colors"
-                onClick={() => router.push("/")}
-              >
-                <ChevronLeftIcon className="w-5 h-5 mr-1.5 transition-transform duration-200 group-hover:-translate-x-1" />
-                {t.common.back}
-              </Button>
+          <div className="card-playful overflow-hidden">
+            {/* Sunlit Ocean-Dot Mission Briefing Banner */}
+            <div className="bg-tint-blue bg-ocean-dots border-b-2 border-border p-6 md:p-8">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2 group rounded-xl bg-card/85 border border-border text-foreground hover:border-accent/50 hover:bg-card font-bold transition-colors"
+                  onClick={() => router.push("/")}
+                >
+                  <ChevronLeftIcon className="w-4 h-4 mr-1 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                  {t.common.back}
+                </Button>
 
-              <div className="flex items-start justify-between gap-4 mb-4">
+                {isAuthor && (
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="p-2 rounded-xl bg-card/85 border border-border text-muted-foreground hover:text-destructive hover:border-coral/50 hover:bg-tint-coral transition-colors cursor-pointer"
+                    title={t.common.deleteCourse}
+                  >
+                    <TrashIcon className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                {/* Sunlit Mascot Emblem */}
+                <div className="relative h-24 w-24 sm:h-32 sm:w-32 shrink-0 rounded-2xl bg-tint-sun border-2 border-sun/45 border-b-4 p-2 shadow-sm">
+                  <Image
+                    src="/dolphin-1-mascot.png"
+                    alt="Dolphin English mascot"
+                    fill
+                    sizes="128px"
+                    className="object-contain p-1"
+                    priority
+                  />
+                </div>
+
+                {/* Crest, Title & Specs */}
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-tight mb-3">
-                    {preview.title}
-                  </h1>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2 mb-2.5">
                     <span
-                      className={`px-3 py-1 rounded-md text-sm font-bold tracking-wide border ${badgeStyle}`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border-2 ${cefrCrest.pill}`}
                     >
+                      <span
+                        className={`h-2 w-2 rounded-full ${cefrCrest.dot}`}
+                      />
                       {preview.difficulty}
+                      {difficultyConfig?.label
+                        ? ` · ${difficultyConfig.label}`
+                        : ""}
                     </span>
+
                     {isV2 && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold bg-accent/10 text-accent border border-accent/20">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-card text-accent border-2 border-accent/35">
                         <SparklesIcon className="w-3.5 h-3.5" />
                         {t.course.petReadyTag}
                       </span>
                     )}
+
                     {isJoined && (
-                      <span className="px-3 py-1 rounded-md text-sm font-medium bg-success/10 text-success border border-success/20 flex items-center gap-1.5">
-                        <CheckCircleIcon className="w-4 h-4" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-tint-mint text-foreground border-2 border-mint/45">
+                        <CheckCircleIcon className="w-3.5 h-3.5 text-mint" />
                         {t.course.joined}
                       </span>
                     )}
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <BookOpenIcon className="w-4 h-4" />
-                      <span>
-                        {preview.wordCount} {t.course.words}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <ClockIcon className="w-4 h-4" />
-                      <span>
-                        {totalMinutes} {t.course.minutes}
-                      </span>
-                    </div>
+                  </div>
+
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-foreground leading-tight">
+                    {preview.title}
+                  </h1>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-card border border-border px-3 py-1 text-foreground">
+                      <BookOpenIcon className="w-4 h-4 text-accent" />
+                      {preview.wordCount} {t.course.words}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-card border border-border px-3 py-1 text-foreground">
+                      <ClockIcon className="w-4 h-4 text-sun" />
+                      {totalMinutes} {t.course.minutes}
+                    </span>
                   </div>
                 </div>
-
-                {isAuthor && (
-                  <button
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                    title={t.common.deleteCourse}
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                )}
               </div>
             </div>
 
-            <CardContent className="p-6 md:p-8 space-y-8">
-              {/* PET Vocab & Practice Overview */}
+            <div className="p-6 md:p-8 space-y-8">
+              {/* 3 Colorful Tactile Stat Tiles + Vocab Teaser */}
               {(preview.vocabCount > 0 ||
                 preview.clozeBlankCount > 0 ||
                 preview.readingQuizCount > 0) && (
                 <section className="space-y-4">
-                  <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-foreground flex items-center gap-2">
                     <SparklesIcon className="w-5 h-5 text-accent" />
                     {t.course.whatYouWillMaster}
                   </h2>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">
-                      <div className="w-9 h-9 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    {/* Tile 1: Core Vocab (Mint) */}
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-tint-mint border-2 border-mint/35 border-b-4">
+                      <div className="w-10 h-10 rounded-xl bg-card border-2 border-mint/40 text-mint flex items-center justify-center shrink-0">
                         <BookAIcon className="w-5 h-5" />
                       </div>
-                      <span className="text-sm font-semibold text-foreground">
+                      <span className="text-sm font-extrabold text-foreground leading-snug">
                         {t.course.coreVocabCount.replace(
                           "{count}",
                           String(preview.vocabCount),
@@ -205,12 +266,13 @@ export default function CoursePreviewPage() {
                       </span>
                     </div>
 
+                    {/* Tile 2: Cloze Blanks (Coral) */}
                     {preview.clozeBlankCount > 0 && (
-                      <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">
-                        <div className="w-9 h-9 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-3 p-4 rounded-2xl bg-tint-coral border-2 border-coral/35 border-b-4">
+                        <div className="w-10 h-10 rounded-xl bg-card border-2 border-coral/40 text-coral flex items-center justify-center shrink-0">
                           <PuzzleIcon className="w-5 h-5" />
                         </div>
-                        <span className="text-sm font-semibold text-foreground">
+                        <span className="text-sm font-extrabold text-foreground leading-snug">
                           {t.course.clozeBlanksCount.replace(
                             "{count}",
                             String(preview.clozeBlankCount),
@@ -219,11 +281,12 @@ export default function CoursePreviewPage() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">
-                      <div className="w-9 h-9 rounded-lg bg-info/10 text-info flex items-center justify-center shrink-0">
+                    {/* Tile 3: Reading Challenges (Sun) */}
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-tint-sun border-2 border-sun/45 border-b-4">
+                      <div className="w-10 h-10 rounded-xl bg-card border-2 border-sun/45 text-sun flex items-center justify-center shrink-0">
                         <ClipboardListIcon className="w-5 h-5" />
                       </div>
-                      <span className="text-sm font-semibold text-foreground">
+                      <span className="text-sm font-extrabold text-foreground leading-snug">
                         {t.course.readingQuestionsCount.replace(
                           "{count}",
                           String(preview.readingQuizCount),
@@ -232,35 +295,35 @@ export default function CoursePreviewPage() {
                     </div>
                   </div>
 
-                  {/* Target Vocab Preview Chips */}
+                  {/* Playful Vocab Teaser Chips */}
                   {preview.vocabPreview && preview.vocabPreview.length > 0 && (
-                    <div className="space-y-2.5 pt-1">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="space-y-2.5 pt-2">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
                         {t.course.vocabPreviewTitle}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {preview.vocabPreview.map((v) => (
                           <span
                             key={v.word}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/60 border border-border text-sm"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border-2 border-border border-b-[3px] text-sm"
                           >
-                            <span className="font-semibold text-foreground">
+                            <span className="font-extrabold text-foreground">
                               {v.word}
                             </span>
                             {language === "zh" && v.definitionCN && (
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-xs font-medium text-muted-foreground">
                                 {v.definitionCN}
                               </span>
                             )}
                             {v.cefrLevel && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/10 text-accent">
+                              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-tint-blue text-accent border border-accent/25">
                                 {v.cefrLevel}
                               </span>
                             )}
                           </span>
                         ))}
                         {remainingVocabCount > 0 && (
-                          <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-semibold">
+                          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-tint-blue border-2 border-accent/30 text-accent text-xs font-extrabold">
                             {t.course.moreWords.replace(
                               "{count}",
                               String(remainingVocabCount),
@@ -276,20 +339,20 @@ export default function CoursePreviewPage() {
               {/* Learning Objectives */}
               {preview.learningObjectives.length > 0 && (
                 <section>
-                  <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <CheckCircleIcon className="w-5 h-5 text-accent" />
+                  <h2 className="text-lg font-extrabold text-foreground mb-4 flex items-center gap-2">
+                    <StarIcon className="w-5 h-5 text-sun" />
                     {t.warmup.goalsTitle}
                   </h2>
-                  <ul className="space-y-3">
+                  <ul className="space-y-2.5">
                     {preview.learningObjectives.map((objective, index) => (
                       <li
                         key={index}
-                        className="flex items-start gap-3 text-foreground"
+                        className="flex items-start gap-3 rounded-2xl bg-surface border-2 border-border px-4 py-3 text-foreground"
                       >
-                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-accent/15 text-accent text-xs font-bold flex items-center justify-center mt-0.5">
+                        <span className="shrink-0 w-6 h-6 rounded-full bg-tint-blue border border-accent/35 text-accent text-xs font-extrabold flex items-center justify-center mt-0.5">
                           {index + 1}
                         </span>
-                        <span className="leading-relaxed">
+                        <span className="text-sm sm:text-base leading-relaxed font-medium">
                           {language === "zh" ? objective.zh : objective.en}
                         </span>
                       </li>
@@ -298,43 +361,54 @@ export default function CoursePreviewPage() {
                 </section>
               )}
 
-              {/* Content Preview */}
+              {/* Readable Story Teaser Card */}
               <section>
-                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                <h2 className="text-lg font-extrabold text-foreground mb-4 flex items-center gap-2">
                   <BookOpenIcon className="w-5 h-5 text-accent" />
                   {t.course.articlePreview}
                 </h2>
-                <div className="bg-muted/30 rounded-lg p-4 md:p-6">
-                  <p className="text-foreground leading-relaxed whitespace-pre-wrap">
+                <div className="rounded-2xl bg-surface border-2 border-border border-b-4 p-5 md:p-6">
+                  <p className="text-base text-foreground leading-8 whitespace-pre-wrap">
                     {preview.contentPreview}
                   </p>
                 </div>
               </section>
 
-              {/* Action buttons */}
-              <div className="pt-6 border-t border-border/50">
+              {/* Bold Tactile Mission Action CTA */}
+              <div className="pt-6 border-t-2 border-border/70">
                 <div className="flex justify-center">
                   {!currentUser ? (
-                    <p className="text-muted-foreground">
-                      {t.course.pleaseSignIn}
-                    </p>
+                    <MascotBuddy
+                      variant="dolphin"
+                      size="sm"
+                      message={t.course.pleaseSignIn}
+                    />
                   ) : isJoined ? (
-                    <Button size="lg" onClick={handleGoToLearning}>
-                      {t.course.startLearning}
+                    <Button
+                      size="xl"
+                      onClick={handleGoToLearning}
+                      className="btn-tactile w-full sm:w-auto rounded-2xl bg-accent hover:bg-accent-600 text-white border-accent border-b-primary-800 px-10 py-5 text-base font-extrabold shadow-lg shadow-accent/20"
+                    >
+                      <RocketIcon className="w-5 h-5 mr-2" />
+                      {t.playful.previewAlreadyJoinedCta}
+                      <ArrowRightIcon className="w-4 h-4 ml-2" />
                     </Button>
                   ) : (
                     <Button
-                      size="lg"
+                      size="xl"
                       onClick={handleJoinCourse}
                       isLoading={isJoining}
+                      className="btn-tactile w-full sm:w-auto rounded-2xl bg-accent hover:bg-accent-600 text-white border-accent border-b-primary-800 px-10 py-5 text-base font-extrabold shadow-lg shadow-accent/20"
                     >
-                      {t.course.joinCourse}
+                      <RocketIcon className="w-5 h-5 mr-2" />
+                      {t.playful.previewMissionCta}
+                      <ArrowRightIcon className="w-4 h-4 ml-2" />
                     </Button>
                   )}
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </main>
 

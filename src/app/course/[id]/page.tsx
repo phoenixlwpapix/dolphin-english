@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
@@ -20,6 +21,7 @@ import {
   CheckCircleIcon,
   AlertTriangleIcon,
   XIcon,
+  CompassIcon,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -244,7 +246,7 @@ export default function CoursePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500" />
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-accent/25 border-t-accent" />
       </div>
     );
   }
@@ -253,15 +255,17 @@ export default function CoursePage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="container mx-auto px-4 py-8">
-          <Card className="py-16 text-center">
-            <h2 className="text-xl font-semibold text-foreground mb-2">
+        <main className="container mx-auto max-w-3xl px-4 py-10">
+          <Card className="py-16 text-center space-y-4">
+            <h2 className="text-xl font-bold text-foreground">
               Course not ready
             </h2>
-            <p className="text-muted-foreground mb-4">
+            <p className="text-muted-foreground">
               The course could not be loaded or is still being analyzed.
             </p>
-            <Button onClick={() => router.push("/")}>{t.common.back}</Button>
+            <div>
+              <Button onClick={() => router.push("/")}>{t.common.back}</Button>
+            </div>
           </Card>
         </main>
       </div>
@@ -310,278 +314,248 @@ export default function CoursePage() {
         : t.upgrade.upgradeButton
       : t.common.confirm;
 
+  const totalMinutes = MODULE_TIMES.reduce((a, b) => a + b, 0);
+
   return (
     <div className="min-h-screen bg-background pb-20">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 mt-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Sidebar (Desktop) */}
-          <div className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 space-y-6">
-              <Card padding="lg" className="space-y-6">
-                <div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-3 mb-4 group text-muted-foreground hover:text-foreground font-medium transition-colors"
-                    onClick={() => router.push("/")}
-                  >
-                    <ChevronLeftIcon className="w-5 h-5 mr-1.5 transition-transform duration-200 group-hover:-translate-x-1" />
-                    {t.common.back}
-                  </Button>
+      <main className="container mx-auto max-w-5xl px-4 py-6 sm:py-8 space-y-6">
+        {/* Ocean Adventure Quest Header */}
+        <section className="bg-card border-2 border-border border-b-4 rounded-2xl p-4 sm:p-5 space-y-5">
+          {/* Top bar: Back, Buddy + Title + Meta, Utility Actions */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => router.push("/")}
+                aria-label={t.common.back}
+                className="btn-tactile inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border-2 border-border text-sm font-semibold text-foreground hover:border-accent/50 hover:text-accent shrink-0 cursor-pointer"
+              >
+                <ChevronLeftIcon className="w-4 h-4" />
+                <span className="hidden sm:inline">{t.common.back}</span>
+              </button>
 
-                  <h1 className="text-xl font-bold text-foreground mb-3 leading-tight">
-                    {course.title}
-                  </h1>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-4">
-                    <span
-                      className={`px-2 py-0.5 rounded-full font-semibold ${
-                        (
-                          DIFFICULTY_CONFIG[
-                            course.difficulty as keyof typeof DIFFICULTY_CONFIG
-                          ] ?? DIFFICULTY_CONFIG.B1
-                        ).color
-                      }`}
-                    >
-                      {course.difficulty}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full font-semibold ${
-                        isV2
-                          ? "bg-success/15 text-success"
-                          : "bg-warning/15 text-warning"
-                      }`}
-                    >
-                      {isV2 ? t.upgrade.badgeV2 : t.upgrade.badgeV1}
-                    </span>
-                    <span className="flex items-center">
-                      <ClockIcon className="w-3 h-3 mr-1" />
-                      {MODULE_TIMES.reduce((a, b) => a + b, 0)}{" "}
-                      {t.course.minutes}
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {course.wordCount} {t.course.words}
-                  </div>
-                </div>
+              <div className="w-12 h-12 rounded-2xl bg-tint-blue border-2 border-accent/25 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <Image
+                  src="/dolphin-logo-2.png"
+                  alt="Dolphin buddy"
+                  width={44}
+                  height={44}
+                  className="w-10 h-10 object-contain"
+                />
+              </div>
 
-                <div className="border-t border-border/50 pt-6">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4 pl-1">
-                    {t.course.courseProgress}
-                  </h3>
-                  <ModuleSteps
-                    currentModule={currentModule}
-                    completedModules={completedModules}
-                    totalModules={TOTAL_MODULES}
-                    moduleNames={moduleNames}
-                    moduleTimes={MODULE_TIMES}
-                    onModuleClick={handleModuleClick}
-                    orientation="vertical"
-                  />
-                </div>
-
-                <div className="border-t border-border/50 pt-6 space-y-3">
-                  {hasProgress && (
-                    <Button
-                      variant="secondary"
-                      className="w-full justify-center"
-                      onClick={handleRestart}
-                    >
-                      <RotateCwIcon className="w-4 h-4 mr-2" />
-                      {t.common.restart}
-                    </Button>
-                  )}
-
-                  {course.isPublic ? (
-                    <Button
-                      variant="danger"
-                      className="w-full justify-center"
-                      onClick={handleRemove}
-                    >
-                      <CircleMinusIcon className="w-4 h-4 mr-2" />
-                      {t.common.removeCourse}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="danger"
-                      className="w-full justify-center"
-                      onClick={handleDelete}
-                    >
-                      <TrashIcon className="w-4 h-4 mr-2" />
-                      {t.common.deleteCourse}
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            </div>
-          </div>
-
-          {/* Main Content Area */}
-          <div className="col-span-1 lg:col-span-9">
-            {/* Mobile Header (Hidden on Desktop) */}
-            <div className="lg:hidden mb-6">
-              <div className="flex items-center justify-between mb-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="-ml-2"
-                  onClick={() => router.push("/")}
-                >
-                  <ChevronLeftIcon className="w-5 h-5" />
-                </Button>
-                <h1 className="text-lg font-bold text-foreground text-center flex-1 mx-2 truncate">
+              <div className="min-w-0 space-y-1">
+                <h1 className="text-lg sm:text-xl font-extrabold text-foreground leading-tight truncate">
                   {course.title}
                 </h1>
-                <div className="flex items-center gap-1">
-                  {hasProgress && (
-                    <Button variant="ghost" size="sm" onClick={handleRestart}>
-                      <RotateCwIcon className="w-5 h-5" />
-                    </Button>
-                  )}
-                  {course.isPublic ? (
-                    <Button variant="danger" size="sm" onClick={handleRemove}>
-                      <CircleMinusIcon className="w-5 h-5" />
-                    </Button>
-                  ) : (
-                    <Button variant="danger" size="sm" onClick={handleDelete}>
-                      <TrashIcon className="w-5 h-5" />
-                    </Button>
-                  )}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full font-bold ${
+                      (
+                        DIFFICULTY_CONFIG[
+                          course.difficulty as keyof typeof DIFFICULTY_CONFIG
+                        ] ?? DIFFICULTY_CONFIG.B1
+                      ).color
+                    }`}
+                  >
+                    {course.difficulty}
+                  </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full font-bold ${
+                      isV2
+                        ? "bg-tint-mint text-mint border border-mint/30"
+                        : "bg-tint-sun text-sun border border-sun/35"
+                    }`}
+                  >
+                    {isV2 ? t.upgrade.badgeV2 : t.upgrade.badgeV1}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tint-blue text-accent font-bold">
+                    <CompassIcon className="w-3 h-3" />
+                    {t.playful.stationProgress
+                      .replace("{current}", String(currentModule))
+                      .replace("{total}", String(TOTAL_MODULES))}
+                  </span>
+                  <span className="hidden sm:inline-flex items-center gap-1 text-muted-foreground font-medium">
+                    <ClockIcon className="w-3.5 h-3.5" />
+                    {totalMinutes} {t.course.minutes} · {course.wordCount}{" "}
+                    {t.course.words}
+                  </span>
                 </div>
               </div>
-
-              <Card padding="md" className="mb-6">
-                <ModuleSteps
-                  currentModule={currentModule}
-                  completedModules={completedModules}
-                  totalModules={TOTAL_MODULES}
-                  moduleNames={moduleNames}
-                  onModuleClick={handleModuleClick}
-                  orientation="horizontal"
-                />
-              </Card>
             </div>
 
-            {/* Upgrade Status Notice */}
-            {upgradeNotice && (
-              <div
-                className={`mb-5 rounded-xl border p-4 flex items-center justify-between gap-3 ${
-                  upgradeNotice.kind === "success"
-                    ? "bg-success/10 border-success/35 text-success"
-                    : "bg-error/10 border-error/35 text-error"
-                }`}
-              >
-                <div className="flex items-center gap-2.5 text-sm font-medium">
-                  {upgradeNotice.kind === "success" ? (
-                    <CheckCircleIcon className="w-5 h-5 shrink-0" />
-                  ) : (
-                    <AlertTriangleIcon className="w-5 h-5 shrink-0" />
-                  )}
-                  <span>{upgradeNotice.message}</span>
-                </div>
+            {/* Clean Reset / Remove / Delete Actions */}
+            <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+              {hasProgress && (
                 <button
                   type="button"
-                  onClick={() => setUpgradeNotice(null)}
-                  className="p-1 rounded-lg hover:bg-muted/60 transition-colors cursor-pointer"
-                  aria-label={t.reading.closePopover}
+                  onClick={handleRestart}
+                  className="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border-2 border-border text-xs font-bold text-foreground hover:border-accent/50 hover:text-accent cursor-pointer"
                 >
-                  <XIcon className="w-4 h-4" />
+                  <RotateCwIcon className="w-3.5 h-3.5" />
+                  <span>{t.common.restart}</span>
                 </button>
-              </div>
-            )}
+              )}
 
-            {/* Legacy V1 Upgrade Banner (for author or admin) */}
-            {!isV2 && canUpgrade && (
-              <div className="mb-6 rounded-xl bg-card border border-warning/45 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-warning/15 flex items-center justify-center shrink-0">
-                    <SparklesIcon className="w-5 h-5 text-warning" />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning">
-                        {t.upgrade.badgeV1}
-                      </span>
-                      <h3 className="text-sm sm:text-base font-bold text-foreground">
-                        {t.upgrade.bannerTitle}
-                      </h3>
-                    </div>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                      {t.upgrade.bannerDesc}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  onClick={handleRequestUpgrade}
-                  className="shrink-0"
+              {course.isPublic ? (
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  className="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tint-coral border-2 border-coral/40 text-xs font-bold text-coral hover:bg-coral hover:text-white cursor-pointer"
                 >
-                  <RefreshCwIcon className="w-4 h-4" />
-                  {t.upgrade.upgradeButton}
-                </Button>
-              </div>
-            )}
-
-            {/* Active Module Content (5-Module PET Vocab Mastery Flow) */}
-            <div className="w-full">
-              {currentModule === 1 && (
-                <VocabWarmup
-                  objectives={course.analyzedData.learningObjectives}
-                  vocabulary={course.analyzedData.vocabulary}
-                  vocabStates={vocabStates}
-                  onUpdateVocabState={handleUpdateVocabState}
-                  onComplete={() => handleModuleComplete(1)}
-                />
-              )}
-              {currentModule === 2 && (
-                <GuidedReading
-                  content={course.content}
-                  vocabulary={course.analyzedData.vocabulary}
-                  vocabStates={vocabStates}
-                  vocabularyClicks={vocabularyClicks}
-                  onVocabClick={handleVocabClick}
-                  onUpdateVocabState={handleUpdateVocabState}
-                  onComplete={() => handleModuleComplete(2)}
-                />
-              )}
-              {currentModule === 3 && (
-                <PetVocabCloze
-                  analyzedData={course.analyzedData}
-                  articleContent={course.content}
-                  canUpgrade={canUpgrade}
-                  onRequestUpgrade={handleRequestUpgrade}
-                  onSaveClozeResults={handleSaveClozeResults}
-                  onSaveVocabContextResults={handleSaveVocabContextResults}
-                  onComplete={() => handleModuleComplete(3)}
-                />
-              )}
-              {currentModule === 4 && (
-                <PetReadingQuiz
-                  questions={course.analyzedData.quizQuestions}
-                  articleContent={course.content}
-                  onSaveQuizResults={handleSaveQuizResults}
-                  onComplete={() => handleModuleComplete(4)}
-                />
-              )}
-              {currentModule === 5 && (
-                <VocabRecallReview
-                  vocabulary={course.analyzedData.vocabulary}
-                  vocabStates={vocabStates}
-                  retellPrompts={course.analyzedData.retellPrompts}
-                  dolphinSummary={course.analyzedData.dolphinSummary}
-                  dolphinSummaryEN={course.analyzedData.dolphinSummaryEN}
-                  articleContent={course.content}
-                  clozeResults={progress?.clozeResults}
-                  quizResults={progress?.quizResults}
-                  onUpdateVocabState={handleUpdateVocabState}
-                  onComplete={() => handleModuleComplete(5)}
-                  onPracticeShaky={() => router.push("/?tab=vocab")}
-                  onBackToHome={() => router.push("/")}
-                />
+                  <CircleMinusIcon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">
+                    {t.common.removeCourse}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tint-coral border-2 border-coral/40 text-xs font-bold text-coral hover:bg-coral hover:text-white cursor-pointer"
+                >
+                  <TrashIcon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">
+                    {t.common.deleteCourse}
+                  </span>
+                </button>
               )}
             </div>
           </div>
+
+          {/* 5-Station Ocean Adventure Track */}
+          <div className="pt-4 border-t-2 border-border/60">
+            <ModuleSteps
+              currentModule={currentModule}
+              completedModules={completedModules}
+              totalModules={TOTAL_MODULES}
+              moduleNames={moduleNames}
+              moduleTimes={MODULE_TIMES}
+              onModuleClick={handleModuleClick}
+              orientation="horizontal"
+            />
+          </div>
+        </section>
+
+        {/* Upgrade Status Notice */}
+        {upgradeNotice && (
+          <div
+            className={`rounded-2xl border-2 border-b-4 p-4 flex items-center justify-between gap-3 ${
+              upgradeNotice.kind === "success"
+                ? "bg-tint-mint border-mint/45 text-mint"
+                : "bg-tint-coral border-coral/45 text-coral"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 text-sm font-bold">
+              {upgradeNotice.kind === "success" ? (
+                <CheckCircleIcon className="w-5 h-5 shrink-0" />
+              ) : (
+                <AlertTriangleIcon className="w-5 h-5 shrink-0" />
+              )}
+              <span>{upgradeNotice.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUpgradeNotice(null)}
+              className="p-1.5 rounded-lg hover:bg-card/60 transition-colors cursor-pointer"
+              aria-label={t.reading.closePopover}
+            >
+              <XIcon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Legacy V1 Upgrade Banner (for author or admin) */}
+        {!isV2 && canUpgrade && (
+          <div className="rounded-2xl bg-tint-sun bg-ocean-dots border-2 border-sun/45 border-b-4 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-card border-2 border-sun/40 flex items-center justify-center shrink-0">
+                <SparklesIcon className="w-5 h-5 text-sun" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-card text-sun border border-sun/40">
+                    {t.upgrade.badgeV1}
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                    {t.upgrade.bannerTitle}
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {t.upgrade.bannerDesc}
+                </p>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              onClick={handleRequestUpgrade}
+              className="shrink-0"
+            >
+              <RefreshCwIcon className="w-4 h-4" />
+              {t.upgrade.upgradeButton}
+            </Button>
+          </div>
+        )}
+
+        {/* Active Module Content (5-Module PET Vocab Mastery Flow) */}
+        <div className="w-full">
+          {currentModule === 1 && (
+            <VocabWarmup
+              objectives={course.analyzedData.learningObjectives}
+              vocabulary={course.analyzedData.vocabulary}
+              vocabStates={vocabStates}
+              onUpdateVocabState={handleUpdateVocabState}
+              onComplete={() => handleModuleComplete(1)}
+            />
+          )}
+          {currentModule === 2 && (
+            <GuidedReading
+              content={course.content}
+              vocabulary={course.analyzedData.vocabulary}
+              vocabStates={vocabStates}
+              vocabularyClicks={vocabularyClicks}
+              onVocabClick={handleVocabClick}
+              onUpdateVocabState={handleUpdateVocabState}
+              onComplete={() => handleModuleComplete(2)}
+            />
+          )}
+          {currentModule === 3 && (
+            <PetVocabCloze
+              analyzedData={course.analyzedData}
+              articleContent={course.content}
+              canUpgrade={canUpgrade}
+              onRequestUpgrade={handleRequestUpgrade}
+              onSaveClozeResults={handleSaveClozeResults}
+              onSaveVocabContextResults={handleSaveVocabContextResults}
+              onComplete={() => handleModuleComplete(3)}
+            />
+          )}
+          {currentModule === 4 && (
+            <PetReadingQuiz
+              questions={course.analyzedData.quizQuestions}
+              articleContent={course.content}
+              onSaveQuizResults={handleSaveQuizResults}
+              onComplete={() => handleModuleComplete(4)}
+            />
+          )}
+          {currentModule === 5 && (
+            <VocabRecallReview
+              vocabulary={course.analyzedData.vocabulary}
+              vocabStates={vocabStates}
+              retellPrompts={course.analyzedData.retellPrompts}
+              dolphinSummary={course.analyzedData.dolphinSummary}
+              dolphinSummaryEN={course.analyzedData.dolphinSummaryEN}
+              articleContent={course.content}
+              clozeResults={progress?.clozeResults}
+              quizResults={progress?.quizResults}
+              onUpdateVocabState={handleUpdateVocabState}
+              onComplete={() => handleModuleComplete(5)}
+              onPracticeShaky={() => router.push("/?tab=vocab")}
+              onBackToHome={() => router.push("/")}
+            />
+          )}
         </div>
       </main>
 

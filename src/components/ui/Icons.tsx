@@ -74,6 +74,13 @@ import {
   RefreshCw,
   ArrowRight,
   Filter,
+  Compass,
+  Star,
+  Flame,
+  Map,
+  Headphones,
+  Trophy,
+  Loader2,
   LucideProps,
 } from "lucide-react";
 
@@ -455,5 +462,40 @@ export function ArrowRightIcon(props: IconProps) {
 /** Filter icon for vocabulary status filtering */
 export function FilterIcon(props: IconProps) {
   return <Filter {...props} />;
+}
+
+/** Compass icon for exploring courses & quests */
+export function CompassIcon(props: IconProps) {
+  return <Compass {...props} />;
+}
+
+/** Star icon for achievements & highlights */
+export function StarIcon(props: IconProps) {
+  return <Star {...props} />;
+}
+
+/** Flame icon for streaks & energy */
+export function FlameIcon(props: IconProps) {
+  return <Flame {...props} />;
+}
+
+/** Map icon for adventure paths & course maps */
+export function MapIcon(props: IconProps) {
+  return <Map {...props} />;
+}
+
+/** Headphones icon for Guided Reading & Audio station */
+export function HeadphonesIcon(props: IconProps) {
+  return <Headphones {...props} />;
+}
+
+/** Trophy icon for Vocab Recall Boss & celebration */
+export function TrophyIcon(props: IconProps) {
+  return <Trophy {...props} />;
+}
+
+/** Loader icon for spinning button/action states */
+export function LoaderIcon(props: IconProps) {
+  return <Loader2 {...props} />;
 }
 

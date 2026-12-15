@@ -9,7 +9,7 @@ import { api } from "../../../convex/_generated/api";
 import { Button, LanguageSwitcher, ThemeToggle, Modal } from "@/components/ui";
 import {
   BookOpenIcon,
-  LibraryIcon,
+  CompassIcon,
   BarChart3Icon,
   BookAIcon,
   ShieldIcon,
@@ -24,7 +24,13 @@ import { SignInForm } from "@/components/auth";
 import { useI18n } from "@/lib/i18n";
 import { useAuthActions } from "@convex-dev/auth/react";
 
-export type NavTab = "explore" | "my" | "settings" | "analytics" | "vocab" | "admin";
+export type NavTab =
+  | "explore"
+  | "my"
+  | "settings"
+  | "analytics"
+  | "vocab"
+  | "admin";
 
 interface HeaderProps {
   children?: ReactNode;
@@ -43,7 +49,7 @@ export function Header({
   activeTab,
   onTabChange,
 }: HeaderProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { signOut } = useAuthActions();
   const pathname = usePathname();
   const currentUser = useQuery(api.users.getCurrentUser);
@@ -56,9 +62,8 @@ export function Header({
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const isAdmin = currentUser?.role === "admin";
-  const creditBalanceText = creditInfo === undefined
-    ? "..."
-    : String(creditInfo?.balance ?? 0);
+  const creditBalanceText =
+    creditInfo === undefined ? "..." : String(creditInfo?.balance ?? 0);
 
   useEffect(() => {
     if (variant !== "landing") return;
@@ -76,17 +81,20 @@ export function Header({
   // Close user menu on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target as Node)
+      ) {
         setIsUserMenuOpen(false);
       }
     }
     if (isUserMenuOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
+      return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [isUserMenuOpen]);
 
-  // Close mobile menu on tab change
   const handleTabChange = (tab: NavTab) => {
     onTabChange?.(tab);
     setIsMobileMenuOpen(false);
@@ -105,57 +113,73 @@ export function Header({
   const showSignInModal = isSignInOpen ?? internalSignInOpen;
   const setShowSignInModal = onSignInOpenChange ?? setInternalSignInOpen;
 
-
-
-  const headerClasses = variant === "landing"
-    ? `fixed z-50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
-      ? "top-0 left-0 w-full rounded-none border-b border-border bg-surface shadow-sm"
-      : "top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl rounded-xl border border-border bg-surface/95 backdrop-blur-sm shadow-sm"
-    }`
-    : "sticky top-0 z-40 w-full bg-surface border-b border-border shadow-sm";
+  const headerClasses =
+    variant === "landing"
+      ? `fixed z-50 transition-[top,width,border-radius,box-shadow] duration-300 ease-out ${
+          isScrolled
+            ? "top-0 left-0 w-full rounded-none border-b-2 border-border bg-card/95 backdrop-blur-md shadow-sm"
+            : "top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl rounded-2xl border-2 border-border bg-card/95 backdrop-blur-md shadow-md"
+        }`
+      : "sticky top-0 z-40 w-full bg-card/95 backdrop-blur-md border-b-2 border-border shadow-sm";
 
   const navItems = [
     { id: "my" as const, icon: BookOpenIcon, label: t.sidebar.myCourses },
-    { id: "explore" as const, icon: LibraryIcon, label: t.sidebar.explore },
+    { id: "explore" as const, icon: CompassIcon, label: t.sidebar.explore },
     { id: "vocab" as const, icon: BookAIcon, label: t.sidebar.vocabPractice },
-    { id: "analytics" as const, icon: BarChart3Icon, label: t.sidebar.analytics },
+    {
+      id: "analytics" as const,
+      icon: BarChart3Icon,
+      label: t.sidebar.analytics,
+    },
   ];
+
+  const brandFontClass =
+    language === "zh" ? "font-handwriting-zh" : "font-handwriting";
 
   return (
     <>
       <header className={headerClasses}>
-        <div className="container mx-auto flex h-16 items-center justify-between px-4 lg:px-6">
-          {/* Left — Logo */}
-          <Link href="/" className="flex items-center h-full py-1.5 group shrink-0">
-            <div className="relative h-full aspect-[606/275] transition-transform duration-300 group-hover:scale-105">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
+          {/* Left — Playful Dolphin Brand */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 group shrink-0 whitespace-nowrap"
+          >
+            <div className="relative h-9 w-9 rounded-xl bg-tint-blue border border-accent/20 flex items-center justify-center p-1 transition-transform duration-200 group-hover:scale-105">
               <Image
-                src="/dolphin-logo-3.png"
-                alt="Dolphin English Logo"
+                src="/dolphin-logo-2.png"
+                alt="Dolphin English"
                 fill
-                sizes="150px"
-                className="object-contain dark:brightness-0 dark:invert"
+                sizes="36px"
+                className="object-contain p-0.5"
                 priority
               />
             </div>
+            <span
+              className={`text-xl font-bold tracking-tight text-foreground group-hover:text-accent transition-colors ${brandFontClass}`}
+            >
+              {t.app.title}
+            </span>
           </Link>
 
-          {/* Center — Nav Tabs (desktop, logged-in only) */}
+          {/* Center — Single-Line Nav Tabs (desktop, logged-in only) */}
           {currentUser && onTabChange && (
-            <nav className="hidden md:flex items-center gap-1 mx-4">
+            <nav className="hidden md:flex items-center gap-1.5 mx-2 shrink-0">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => handleTabChange(item.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm whitespace-nowrap transition-colors duration-150 cursor-pointer border ${
                       isActive
-                        ? "bg-accent/10 text-accent"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        ? "bg-tint-blue text-accent border-accent/25 font-semibold"
+                        : "border-transparent text-muted-foreground font-medium hover:text-foreground hover:bg-muted/80"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -164,19 +188,38 @@ export function Header({
           )}
 
           {/* Right — Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {children}
 
             {variant === "landing" && (
               <Link
                 href="/pricing"
-                className={`hidden rounded-lg border px-4 py-2 text-sm font-semibold transition-colors sm:inline-flex ${
+                className={`hidden rounded-xl border-2 px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors sm:inline-flex ${
                   pathname === "/pricing"
-                    ? "border-accent bg-accent/10 text-accent"
+                    ? "border-accent bg-tint-blue text-accent"
                     : "border-border text-foreground hover:border-accent/50 hover:text-accent"
                 }`}
               >
                 {t.footer.pricing}
+              </Link>
+            )}
+
+            {/* Sunny Coin Badge (logged-in desktop) */}
+            {currentUser && (
+              <Link
+                href={isAdmin ? "#" : "/pricing"}
+                onClick={(e) => {
+                  if (isAdmin) e.preventDefault();
+                }}
+                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tint-sun text-foreground border border-sun/40 text-xs font-bold whitespace-nowrap hover:border-sun transition-colors"
+                title={t.sidebar.creditBalance}
+              >
+                <GemIcon className="w-3.5 h-3.5 text-sun shrink-0" />
+                <span>
+                  {isAdmin
+                    ? t.sidebar.adminCreditsFree
+                    : `${creditBalanceText} ${t.sidebar.creditsUnit}`}
+                </span>
               </Link>
             )}
 
@@ -185,32 +228,35 @@ export function Header({
 
             {/* User Menu / Auth */}
             {currentUser === undefined ? (
-              <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
+              <div className="w-9 h-9 rounded-full bg-muted animate-pulse" />
             ) : currentUser ? (
               <div className="relative" ref={userMenuRef}>
                 <button
+                  type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center justify-center w-9 h-9 rounded-full bg-primary-800 text-white text-sm font-semibold hover:bg-primary-700 transition-colors duration-200 shadow-sm"
+                  className="flex items-center justify-center w-9 h-9 rounded-xl bg-accent text-white text-sm font-bold border border-accent border-b-2 border-b-primary-800 hover:bg-accent-600 transition-colors cursor-pointer"
                   aria-label={t.sidebar.userMenu}
                 >
-                  {currentUser.email?.charAt(0).toUpperCase() || <UserIcon className="w-4 h-4" />}
+                  {currentUser.email?.charAt(0).toUpperCase() || (
+                    <UserIcon className="w-4 h-4" />
+                  )}
                 </button>
 
                 {/* Dropdown Menu */}
                 {isUserMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-surface border border-border rounded-xl shadow-xl animate-slide-up overflow-hidden z-50">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-card border-2 border-border border-b-4 rounded-2xl shadow-xl animate-slide-up overflow-hidden z-50">
                     {/* User Info */}
                     <div className="px-4 py-3 border-b border-border">
-                      <p className="text-sm font-medium text-foreground truncate">
+                      <p className="text-sm font-semibold text-foreground truncate">
                         {currentUser.email}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         {isAdmin ? "Admin" : t.sidebar.userMenu}
                       </p>
-                      <div className="mt-3 rounded-xl border border-accent/20 bg-accent/5 p-3">
+                      <div className="mt-3 rounded-xl border border-sun/40 bg-tint-sun p-3">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sun/20 text-sun">
                               <GemIcon className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
@@ -228,7 +274,7 @@ export function Header({
                             <Link
                               href="/pricing"
                               onClick={() => setIsUserMenuOpen(false)}
-                              className="shrink-0 rounded-lg border border-accent/30 px-2.5 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/10"
+                              className="shrink-0 rounded-lg border border-sun/50 bg-card px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-sun/15"
                             >
                               {t.pricing.buyCredits}
                             </Link>
@@ -241,10 +287,14 @@ export function Header({
                     <div className="py-1">
                       {isAdmin && (
                         <button
-                          onClick={() => { handleTabChange("admin"); setIsUserMenuOpen(false); }}
-                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                          type="button"
+                          onClick={() => {
+                            handleTabChange("admin");
+                            setIsUserMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors cursor-pointer ${
                             activeTab === "admin"
-                              ? "bg-accent/10 text-accent"
+                              ? "bg-tint-blue text-accent font-semibold"
                               : "text-foreground hover:bg-muted"
                           }`}
                         >
@@ -253,10 +303,14 @@ export function Header({
                         </button>
                       )}
                       <button
-                        onClick={() => { handleTabChange("settings"); setIsUserMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                        type="button"
+                        onClick={() => {
+                          handleTabChange("settings");
+                          setIsUserMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors cursor-pointer ${
                           activeTab === "settings"
-                            ? "bg-accent/10 text-accent"
+                            ? "bg-tint-blue text-accent font-semibold"
                             : "text-foreground hover:bg-muted"
                         }`}
                       >
@@ -268,12 +322,13 @@ export function Header({
                     {/* Sign Out */}
                     <div className="border-t border-border py-1">
                       <button
+                        type="button"
                         onClick={handleSignOut}
                         disabled={isSigningOut}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-error hover:bg-error/5 transition-colors disabled:opacity-50"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-coral font-medium hover:bg-tint-coral transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <LogOutIcon className="w-4 h-4" />
-                        {isSigningOut ? "..." : (t.auth?.signOut || "Sign Out")}
+                        {isSigningOut ? "..." : t.auth?.signOut || "Sign Out"}
                       </button>
                     </div>
                   </div>
@@ -281,8 +336,9 @@ export function Header({
               </div>
             ) : (
               <Button
+                size="sm"
                 onClick={() => setShowSignInModal(true)}
-                className="rounded-lg bg-accent hover:bg-accent-600 text-white shadow-md shadow-accent/20 hover:shadow-accent/30 transition-all duration-300 text-sm px-4 py-2"
+                className="px-4 py-2 text-sm"
               >
                 {t.auth?.signIn || "Sign In"}
               </Button>
@@ -291,8 +347,9 @@ export function Header({
             {/* Mobile Menu Toggle */}
             {currentUser && onTabChange && (
               <button
+                type="button"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="md:hidden p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                 aria-label="Toggle menu"
               >
                 {isMobileMenuOpen ? (
@@ -307,19 +364,20 @@ export function Header({
 
         {/* Mobile Menu Dropdown */}
         {currentUser && onTabChange && isMobileMenuOpen && (
-          <div className="md:hidden border-t border-border bg-surface animate-slide-up">
-            <div className="container mx-auto px-4 py-3 space-y-1">
+          <div className="md:hidden border-t-2 border-border bg-card animate-slide-up">
+            <div className="container mx-auto px-4 py-3 space-y-1.5">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => handleTabChange(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm border transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-accent/10 text-accent"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        ? "bg-tint-blue text-accent border-accent/25 font-semibold"
+                        : "border-transparent text-muted-foreground font-medium hover:text-foreground hover:bg-muted"
                     }`}
                   >
                     <Icon className="w-5 h-5" />

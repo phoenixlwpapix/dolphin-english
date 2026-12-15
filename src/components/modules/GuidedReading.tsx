@@ -9,8 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  Card,
-  CardContent,
   Button,
   PlayIcon,
   PauseIcon,
@@ -56,11 +54,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Build a safe regex fragment matching a vocabulary word (or multi-word phrase)
- * along with common English inflections (-s, -es, -ed, -ing, -er, -est)
- * without breaking partial words.
- */
 function buildSingleWordPattern(rawWord: string): string {
   const clean = rawWord.trim();
   const variants = new Set<string>();
@@ -70,19 +63,16 @@ function buildSingleWordPattern(rawWord: string): string {
     const escaped = escapeRegExp(clean);
     variants.add(`${escaped}(?:s|es|ed|d|ing|er|est)`);
 
-    // Words ending in 'e' (e.g., decide -> deciding, decided, decider)
     if (clean.length > 3 && clean.toLowerCase().endsWith("e")) {
       const stem = escapeRegExp(clean.slice(0, -1));
       variants.add(`${stem}(?:ed|ing|er|est|d)`);
     }
 
-    // Words ending in consonant + 'y' (e.g., apply -> applies, applied)
     if (clean.length > 3 && /[^aeiou]y$/i.test(clean)) {
       const stem = escapeRegExp(clean.slice(0, -1));
       variants.add(`${stem}(?:ies|ied|ier|iest)`);
     }
 
-    // Short CVC doubling (e.g., stop -> stopped, stopping)
     if (clean.length >= 3 && /[aeiou][^aeiouwxy]$/i.test(clean)) {
       const last = escapeRegExp(clean.slice(-1));
       variants.add(`${escaped}${last}(?:ed|ing|er|est)`);
@@ -98,7 +88,6 @@ function buildVocabPattern(phrase: string): string {
   if (tokens.length === 1) {
     return buildSingleWordPattern(tokens[0]);
   }
-  // Multi-word phrase: allow inflections on the first word (common for phrasal verbs like "give up" -> "gave/giving/gives up")
   const [first, ...rest] = tokens;
   const firstPat = buildSingleWordPattern(first);
   const restPat = rest.map((token) => escapeRegExp(token)).join("\\s+");
@@ -247,7 +236,6 @@ export function GuidedReading({
     return { entries, combined };
   }, [vocabulary]);
 
-  // Scroll active sentence into view during audio playback
   useEffect(() => {
     if (activeSentenceIndex !== -1 && activeSentenceRef.current) {
       activeSentenceRef.current.scrollIntoView({
@@ -257,7 +245,6 @@ export function GuidedReading({
     }
   }, [activeSentenceIndex]);
 
-  // Close popover on Escape key
   useEffect(() => {
     if (!selectedVocab) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -406,11 +393,11 @@ export function GuidedReading({
             key={`${vocab.word}-${matchIndex}`}
             type="button"
             onClick={() => handleWordSelect(vocab)}
-            className={`inline font-medium text-foreground transition-colors cursor-pointer align-baseline ${
+            className={`inline font-semibold text-foreground transition-colors cursor-pointer align-baseline ${
               isShaky
-                ? "border-b-2 border-warning bg-warning/15 hover:bg-warning/25 rounded px-0.5"
-                : "border-b-2 border-accent/50 hover:bg-accent/10 rounded-sm px-0.5"
-            } ${isSelected ? "ring-2 ring-accent/60" : ""}`}
+                ? "border-b-2 border-coral bg-tint-coral hover:bg-coral/20 rounded px-1"
+                : "border-b-2 border-accent/60 hover:bg-tint-blue rounded-sm px-0.5"
+            } ${isSelected ? "ring-2 ring-accent/70" : ""}`}
           >
             {matchText}
           </button>,
@@ -438,37 +425,35 @@ export function GuidedReading({
   return (
     <div className="space-y-5">
       {/* Header Card */}
-      <Card>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-accent/15 flex items-center justify-center shrink-0">
-                <BookOpenIcon className="w-6 h-6 text-accent" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-foreground">
-                  {t.reading.title}
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {t.course.module} 2 · {MODULE_TIMES[1]} {t.course.minutes} ·{" "}
-                  {t.reading.subtitle}
-                </p>
-              </div>
+      <div className="card-playful p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-tint-blue border-2 border-accent/25 flex items-center justify-center shrink-0">
+              <BookOpenIcon className="w-6 h-6 text-accent" />
             </div>
-
-            {vocabulary.length > 0 && (
-              <span className="self-start sm:self-center px-3 py-1 rounded-full bg-muted text-xs font-semibold text-muted-foreground whitespace-nowrap">
-                {t.reading.encounteredCount
-                  .replace("{count}", String(encounteredCount))
-                  .replace("{total}", String(vocabulary.length))}
-              </span>
-            )}
+            <div>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
+                {t.reading.title}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t.course.module} 2 · {MODULE_TIMES[1]} {t.course.minutes} ·{" "}
+                {t.reading.subtitle}
+              </p>
+            </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Sticky Compact Audio & Reading Control Bar */}
-      <div className="sticky top-16 z-20 rounded-xl bg-card/95 backdrop-blur-sm border border-border p-3 shadow-sm">
+          {vocabulary.length > 0 && (
+            <span className="self-start sm:self-center px-3.5 py-1.5 rounded-full bg-tint-mint text-mint border border-mint/30 text-xs font-extrabold whitespace-nowrap">
+              {t.reading.encounteredCount
+                .replace("{count}", String(encounteredCount))
+                .replace("{total}", String(vocabulary.length))}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Lively Sticky Tinted Audio & Reading Control Bar */}
+      <div className="sticky top-16 z-20 rounded-2xl bg-tint-blue border-2 border-accent/25 border-b-4 p-3.5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Audio Playback Controls */}
           <div className="flex items-center gap-2">
@@ -485,29 +470,29 @@ export function GuidedReading({
             )}
 
             {(isPlaying || isPaused) && (
-              <Button
-                size="sm"
-                variant="ghost"
+              <button
+                type="button"
                 onClick={handleStop}
                 aria-label={t.reading.stop}
+                className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border-2 border-border text-xs font-bold text-foreground hover:border-coral hover:text-coral cursor-pointer"
               >
-                <StopIcon className="w-4 h-4" />
+                <StopIcon className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{t.reading.stop}</span>
-              </Button>
+              </button>
             )}
           </div>
 
           {/* Speed & Highlight Toggle */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-1.5">
-              <SpeakerIcon className="w-4 h-4 text-muted-foreground hidden sm:block" />
-              <div className="flex rounded-lg overflow-hidden border border-border bg-muted/50">
+              <SpeakerIcon className="w-4 h-4 text-accent hidden sm:block" />
+              <div className="flex rounded-xl overflow-hidden border-2 border-border bg-card p-0.5 gap-0.5">
                 {READING_SPEEDS.map((rate) => (
                   <button
                     key={rate}
                     type="button"
                     onClick={() => handleSpeedChange(rate)}
-                    className={`px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
                       speed === rate
                         ? "bg-accent text-white"
                         : "text-muted-foreground hover:text-foreground"
@@ -529,10 +514,10 @@ export function GuidedReading({
                 });
               }}
               aria-label={t.reading.toggleHighlights}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`btn-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                 showHighlights
-                  ? "bg-accent/15 text-accent border-accent/35"
-                  : "bg-muted text-muted-foreground border-border hover:text-foreground"
+                  ? "bg-card text-accent border-accent/45"
+                  : "bg-surface text-muted-foreground border-border hover:text-foreground"
               }`}
             >
               {showHighlights ? (
@@ -550,59 +535,56 @@ export function GuidedReading({
         </div>
       </div>
 
-      {/* Article Passage Card */}
-      <Card>
-        <CardContent className="space-y-5">
-          {showHighlights && vocabulary.length > 0 && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5 pb-2 border-b border-border/60">
-              <LightbulbIcon className="w-3.5 h-3.5 text-warning shrink-0" />
-              <span>{t.reading.tapWordHint}</span>
+      {/* Cozy Sunlit Storybook Reading Card */}
+      <div className="card-playful p-6 sm:p-8 space-y-6">
+        {showHighlights && vocabulary.length > 0 && (
+          <div className="rounded-xl bg-tint-sun border border-sun/35 px-4 py-2.5 text-xs font-semibold text-foreground flex items-center gap-2">
+            <LightbulbIcon className="w-4 h-4 text-sun shrink-0" />
+            <span>{t.reading.tapWordHint}</span>
+          </div>
+        )}
+
+        <article className="text-lg sm:text-[21px] leading-relaxed sm:leading-[1.95] text-foreground min-h-[45vh] tracking-[0.005em]">
+          {paragraphs.length > 0 ? (
+            paragraphs.map((paragraph) => (
+              <p key={paragraph.index} className="mb-6 last:mb-0">
+                {paragraph.sentences.map((s) => {
+                  const isActive = s.index === activeSentenceIndex;
+                  return (
+                    <span
+                      key={s.index}
+                      ref={isActive ? activeSentenceRef : null}
+                      className={`transition-colors duration-200 decoration-clone ${
+                        isActive
+                          ? "bg-tint-sun rounded-md px-1 -mx-1 py-0.5"
+                          : ""
+                      }`}
+                    >
+                      {renderSentenceText(s.text)}
+                    </span>
+                  );
+                })}
+              </p>
+            ))
+          ) : (
+            <p className="text-muted-foreground italic">
+              {t.reproduction.noContent}
             </p>
           )}
+        </article>
 
-          <article className="text-lg sm:text-xl leading-relaxed sm:leading-loose text-foreground min-h-[45vh]">
-            {paragraphs.length > 0 ? (
-              paragraphs.map((paragraph) => (
-                <p key={paragraph.index} className="mb-6 last:mb-0">
-                  {paragraph.sentences.map((s) => {
-                    const isActive = s.index === activeSentenceIndex;
-                    return (
-                      <span
-                        key={s.index}
-                        ref={isActive ? activeSentenceRef : null}
-                        className={`transition-colors duration-200 decoration-clone ${
-                          isActive
-                            ? "bg-accent/15 rounded px-1 -mx-1 py-0.5"
-                            : ""
-                        }`}
-                      >
-                        {renderSentenceText(s.text)}
-                      </span>
-                    );
-                  })}
-                </p>
-              ))
-            ) : (
-              <p className="text-muted-foreground italic">
-                {t.reproduction.noContent}
-              </p>
-            )}
-          </article>
+        {/* Bottom Advance CTA — never locked behind audio completion */}
+        <div className="flex justify-end pt-5 border-t-2 border-border/60">
+          <Button onClick={onComplete} size="lg">
+            {t.reading.proceedToCloze}
+            <ArrowRightIcon className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
 
-          {/* Bottom Advance CTA — never locked behind audio completion */}
-          <div className="flex justify-end pt-4 border-t border-border/60">
-            <Button onClick={onComplete} size="lg">
-              {t.reading.proceedToCloze}
-              <ArrowRightIcon className="w-5 h-5" />
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Dark-Mode-Safe Interactive Word Popover / Mobile Bottom Sheet */}
+      {/* Crisp Pop-out Word Inspector Card / Mobile Bottom Sheet */}
       {selectedVocab && (
         <>
-          {/* Mobile backdrop */}
           <div
             className="fixed inset-0 bg-black/40 z-40 sm:hidden"
             onClick={() => setSelectedVocab(null)}
@@ -612,23 +594,23 @@ export function GuidedReading({
           <div
             role="dialog"
             aria-label={selectedVocab.word}
-            className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px] z-50 bg-card border-t sm:border border-border text-foreground shadow-xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3.5 max-h-[80vh] overflow-y-auto"
+            className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[410px] z-50 bg-card border-2 border-border border-b-4 text-foreground shadow-xl rounded-t-2xl sm:rounded-2xl overflow-hidden max-h-[82vh] flex flex-col"
           >
-            {/* Header row */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
+            {/* Tinted Inspector Top Header */}
+            <div className="bg-tint-blue border-b-2 border-accent/20 px-5 py-4 flex items-start justify-between gap-3">
+              <div className="space-y-1.5">
                 <div className="flex items-center flex-wrap gap-2">
-                  <h3 className="text-xl font-bold text-foreground">
+                  <h3 className="text-xl font-extrabold text-foreground">
                     {selectedVocab.word}
                   </h3>
                   {selectedVocab.partOfSpeech && (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-card text-muted-foreground border border-border">
                       {selectedVocab.partOfSpeech}
                     </span>
                   )}
                   {selectedVocab.cefrLevel && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                         DIFFICULTY_CONFIG[selectedVocab.cefrLevel]?.color ?? ""
                       }`}
                     >
@@ -636,13 +618,13 @@ export function GuidedReading({
                     </span>
                   )}
                   {selectedIsShaky && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-tint-coral text-coral border border-coral/35">
                       <FlagIcon className="w-3 h-3" />
                       {t.reading.shakyBadge}
                     </span>
                   )}
                   {selectedIsMastered && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-tint-mint text-mint border border-mint/35">
                       <CheckIcon className="w-3 h-3" />
                       {t.reading.masteredBadge}
                     </span>
@@ -658,7 +640,7 @@ export function GuidedReading({
                   <button
                     type="button"
                     onClick={() => handleSpeakWord(selectedVocab.word)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent/15 text-accent hover:bg-accent/25 transition-colors cursor-pointer"
+                    className="btn-tactile inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-card text-accent border-2 border-accent/35 hover:border-accent cursor-pointer"
                   >
                     <VolumeHighIcon className="w-3.5 h-3.5" />
                     {t.vocabulary.playPronunciation}
@@ -670,95 +652,99 @@ export function GuidedReading({
                 type="button"
                 onClick={() => setSelectedVocab(null)}
                 aria-label={t.reading.closePopover}
-                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
               >
-                <XIcon className="w-5 h-5" />
+                <XIcon className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Definitions */}
-            <div className="space-y-1">
-              {selectedVocab.definitionCN && (
-                <p className="text-base font-semibold text-foreground">
-                  {selectedVocab.definitionCN}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {selectedVocab.definition}
-              </p>
-            </div>
-
-            {/* Collocations */}
-            {selectedVocab.collocations &&
-              selectedVocab.collocations.length > 0 && (
-                <div>
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                    {t.reading.collocations}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {selectedVocab.collocations.map((col, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleSpeakWord(col)}
-                        className="px-2.5 py-1 rounded-full text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 transition-colors cursor-pointer"
-                      >
-                        {col}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-            {/* Memory Tip */}
-            {(selectedVocab.memoryTipZH || selectedVocab.memoryTip) && (
-              <div className="rounded-lg bg-warning/10 border border-warning/25 p-3">
-                <div className="flex items-start gap-2 text-xs leading-relaxed">
-                  <LightbulbIcon className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-semibold text-foreground mr-1">
-                      {t.reading.memoryTip}:
-                    </span>
-                    <span className="text-foreground">
-                      {language === "zh"
-                        ? selectedVocab.memoryTipZH || selectedVocab.memoryTip
-                        : selectedVocab.memoryTip || selectedVocab.memoryTipZH}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Action Toggle */}
-            <div className="flex items-center gap-2 pt-2 border-t border-border/70">
-              <button
-                type="button"
-                onClick={() => handleToggleShaky(selectedVocab)}
-                className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
-                  selectedIsShaky
-                    ? "bg-success/15 text-success border-success/40 hover:bg-success/25"
-                    : "bg-warning text-white border-warning hover:opacity-90"
-                }`}
-              >
-                {selectedIsShaky ? (
-                  <>
-                    <CheckIcon className="w-4 h-4" />
-                    {t.reading.unmarkShaky}
-                  </>
-                ) : (
-                  <>
-                    <FlagIcon className="w-4 h-4" />
-                    {t.reading.markAsShaky}
-                  </>
+            {/* Scrollable Body */}
+            <div className="p-5 space-y-4 overflow-y-auto">
+              {/* Definitions */}
+              <div className="space-y-1">
+                {selectedVocab.definitionCN && (
+                  <p className="text-base font-bold text-foreground">
+                    {selectedVocab.definitionCN}
+                  </p>
                 )}
-              </button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setSelectedVocab(null)}
-              >
-                {t.reading.closePopover}
-              </Button>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {selectedVocab.definition}
+                </p>
+              </div>
+
+              {/* Collocations */}
+              {selectedVocab.collocations &&
+                selectedVocab.collocations.length > 0 && (
+                  <div>
+                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      {t.reading.collocations}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {selectedVocab.collocations.map((col, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSpeakWord(col)}
+                          className="px-2.5 py-1 rounded-full text-xs font-bold bg-tint-blue text-accent border border-accent/25 hover:border-accent transition-colors cursor-pointer"
+                        >
+                          {col}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              {/* Sunny Memory Tip Highlight */}
+              {(selectedVocab.memoryTipZH || selectedVocab.memoryTip) && (
+                <div className="rounded-xl bg-tint-sun border-2 border-sun/35 p-3.5">
+                  <div className="flex items-start gap-2.5 text-xs leading-relaxed">
+                    <LightbulbIcon className="w-4 h-4 text-sun shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-extrabold text-foreground mr-1">
+                        {t.reading.memoryTip}:
+                      </span>
+                      <span className="text-foreground font-medium">
+                        {language === "zh"
+                          ? selectedVocab.memoryTipZH || selectedVocab.memoryTip
+                          : selectedVocab.memoryTip ||
+                            selectedVocab.memoryTipZH}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Action Toggle */}
+              <div className="flex items-center gap-2.5 pt-2 border-t-2 border-border/60">
+                <button
+                  type="button"
+                  onClick={() => handleToggleShaky(selectedVocab)}
+                  className={`btn-tactile flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
+                    selectedIsShaky
+                      ? "bg-tint-mint text-mint border-mint"
+                      : "bg-coral text-white border-coral"
+                  }`}
+                >
+                  {selectedIsShaky ? (
+                    <>
+                      <CheckIcon className="w-4 h-4" />
+                      {t.reading.unmarkShaky}
+                    </>
+                  ) : (
+                    <>
+                      <FlagIcon className="w-4 h-4" />
+                      {t.reading.markAsShaky}
+                    </>
+                  )}
+                </button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedVocab(null)}
+                >
+                  {t.reading.closePopover}
+                </Button>
+              </div>
             </div>
           </div>
         </>

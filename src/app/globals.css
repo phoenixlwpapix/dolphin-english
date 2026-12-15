@@ -25,22 +25,31 @@
   --color-accent-600: #1A5DD4;
 
   /* Semantic Colors */
-  --color-primary: #003B91;
+  --color-primary: #0B4DBB;
   --color-secondary: #F6F6F2;
-  --color-accent: #2072F5;
+  --color-accent: #1F78FF;
   --color-success: #1ABC9C;
   --color-warning: #F39C12;
   --color-error: #E74C3C;
   --color-destructive: #E74C3C;
   --color-info: #8E44AD;
 
+  /* Sunlit Ocean Clay — Joyful Accents & Tints */
+  --color-coral: #FF6B57;
+  --color-sun: #F5A623;
+  --color-mint: #14B89A;
+  --color-tint-blue: #E3F0FF;
+  --color-tint-mint: #E0F8F2;
+  --color-tint-sun: #FFF5D6;
+  --color-tint-coral: #FFEAE6;
+
   /* Base Colors */
-  --color-background: #F8F9FA;
-  --color-foreground: #2A2A2A;
-  --color-muted: #F6F6F2;
-  --color-muted-foreground: #757575;
-  --color-surface: #FCFCFA;
-  --color-border: #E8E8E4;
+  --color-background: #EEF5FD;
+  --color-foreground: #1E293B;
+  --color-muted: #E6F0FB;
+  --color-muted-foreground: #5C6F87;
+  --color-surface: #F7FAFF;
+  --color-border: #D4E3F5;
   --color-card: #FFFFFF;
 
   /* Typography */
@@ -96,6 +105,15 @@
   --color-error: #F1948A;
   --color-destructive: #F1948A;
   --color-info: #BB8FCE;
+
+  /* Sunlit Ocean Clay — Dark Mode Joyful Accents & Tints */
+  --color-coral: #FF8575;
+  --color-sun: #FCD55B;
+  --color-mint: #2EDBA8;
+  --color-tint-blue: #132642;
+  --color-tint-mint: #102E2C;
+  --color-tint-sun: #2F2712;
+  --color-tint-coral: #331B1C;
 
   /* Base Colors */
   --color-background: #0C1A2E;
@@ -327,7 +345,67 @@ body {
   border-width: 4px;
 }
 
-/* Module Progress Indicator - updated colors */
+/* Sunlit Ocean Clay — Tactile Utilities (No Gradients) */
+.bg-ocean-dots {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-accent) 11%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+}
+
+.card-playful {
+  background: var(--color-card);
+  border: 2px solid var(--color-border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-xl);
+}
+
+.card-playful-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.card-playful-interactive:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+  box-shadow: var(--shadow-lg);
+}
+
+.card-playful-interactive:active {
+  transform: translateY(0);
+}
+
+.btn-tactile {
+  border-bottom-width: 3px;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-playful-interactive,
+  .btn-tactile,
+  .animate-float,
+  .animate-float-slow,
+  .animate-slide-up,
+  .animate-pulse-soft {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Module Progress Indicator - 5-Station Ocean Adventure Track */
 .module-step {
   position: relative;
 }
@@ -336,10 +414,11 @@ body {
 .module-step::after {
   content: "";
   position: absolute;
-  top: 24px;
+  top: 22px;
   left: calc(50% + 28px);
   right: calc(-50% + 28px);
-  height: 2px;
+  height: 10px;
+  border-radius: var(--radius-full);
   background: var(--color-border);
   display: none;
 }
@@ -356,5 +435,5 @@ body {
 }
 
 .module-step.completed::after {
-  background: var(--color-success);
+  background: var(--color-mint);
 }

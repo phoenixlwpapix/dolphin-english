@@ -635,6 +635,32 @@ export interface Translations {
     copyright: string;
     slogan: string;
   };
+  playful: {
+    welcomeTag: string;
+    welcomeTitle: string;
+    welcomeSubtitle: string;
+    resumeQuest: string;
+    stationProgress: string;
+    startMission: string;
+    continueMission: string;
+    reviewMission: string;
+    quickCreate: string;
+    tryDemoTitle: string;
+    tryDemoSubtitle: string;
+    demoCorrect: string;
+    demoWrong: string;
+    demoReset: string;
+    adventureMapTitle: string;
+    adventureMapSubtitle: string;
+    vocabVaultTitle: string;
+    vocabVaultSubtitle: string;
+    previewMissionCta: string;
+    previewAlreadyJoinedCta: string;
+    mascotCheering: string;
+    mascotCelebrate: string;
+    emptyCoursesSpeech: string;
+    emptyVocabSpeech: string;
+  };
 }
 
 export const zh: Translations = {
@@ -1357,5 +1383,33 @@ export const zh: Translations = {
     terms: "服务条款",
     copyright: "© 2026 海豚英语。保留所有权利。",
     slogan: "为英语学习者打造的下一代学习工具。",
+  },
+
+  // Playful Youth Adventure Copy
+  playful: {
+    welcomeTag: "海洋英语探险站",
+    welcomeTitle: "嗨，{name}！准备出发了吗？",
+    welcomeSubtitle: "今天挑一篇文章闯关，把 PET 核心词和固定搭配轻松收入囊中！",
+    resumeQuest: "继续上次的闯关",
+    stationProgress: "第 {current}/{total} 站",
+    startMission: "开始闯关",
+    continueMission: "继续闯关",
+    reviewMission: "再刷一遍",
+    quickCreate: "拍照或粘贴新文章",
+    tryDemoTitle: "先来 15 秒体验一题 PET 完形填空！",
+    tryDemoSubtitle: "点开句子里的空格选出最合适的词，马上感受海豚英语怎么帮你把单词记牢",
+    demoCorrect: "太赞了！答对啦！固定搭配记得超准！",
+    demoWrong: "差一点点！再看看前后搭配，试试另一个选项吧。",
+    demoReset: "再玩一次",
+    adventureMapTitle: "5 站海洋闯关地图",
+    adventureMapSubtitle: "每篇文章拆成 5 个轻快小站，不枯燥、不硬背，玩着把核心词彻底装进脑子里",
+    vocabVaultTitle: "海豚词汇宝库",
+    vocabVaultSubtitle: "你收集的所有 PET 单词都在这里，先把「容易忘」的词消灭掉吧！",
+    previewMissionCta: "加入并开始闯关",
+    previewAlreadyJoinedCta: "直接进入闯关",
+    mascotCheering: "先看看这些核心词和搭配，读文章就会像顺风冲浪一样轻松！",
+    mascotCelebrate: "太厉害了！你刚刚完整通关了这 5 个海洋小站，离 PET 高分又近了一大步！",
+    emptyCoursesSpeech: "你的探险书包还是空的！点上面拍张课文照片，或者去「探索」挑一篇精彩故事吧！",
+    emptyVocabSpeech: "宝库里还没有单词呢！先去闯一关阅读课，核心词汇就会自动飞到这里来！",
   },
 };

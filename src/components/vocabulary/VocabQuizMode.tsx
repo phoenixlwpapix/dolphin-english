@@ -4,9 +4,8 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import {
-  Card,
-  CardContent,
   Button,
+  ProgressBar,
   BrainIcon,
   SparklesIcon,
   CheckFilledIcon,
@@ -56,7 +55,12 @@ interface VocabQuizModeProps {
   words: VocabWord[];
   courseFilter: string;
   categoryFilter: string;
-  courses: Array<{ id: string; title: string; difficulty: string; count: number }>;
+  courses: Array<{
+    id: string;
+    title: string;
+    difficulty: string;
+    count: number;
+  }>;
   onBack: () => void;
 }
 
@@ -69,7 +73,7 @@ function renderFormattedQuestion(text: string) {
       return (
         <span
           key={i}
-          className="px-1.5 py-0.5 rounded bg-accent/15 text-accent font-extrabold"
+          className="px-2 py-0.5 rounded-lg bg-tint-blue text-accent border border-accent/25 font-extrabold"
         >
           {seg.slice(2, -2)}
         </span>
@@ -92,7 +96,8 @@ export function VocabQuizMode({
   );
 
   const shakyCount = useMemo(
-    () => words.filter((w) => w.status === "shaky" || (w.mistakes ?? 0) > 0).length,
+    () =>
+      words.filter((w) => w.status === "shaky" || (w.mistakes ?? 0) > 0).length,
     [words],
   );
 
@@ -105,12 +110,13 @@ export function VocabQuizMode({
     { questionIndex: number; selected: number; correct: number }[]
   >([]);
   const [error, setError] = useState<string | null>(null);
-  const [questionCount, setQuestionCount] = useState(Math.min(words.length, 10));
+  const [questionCount, setQuestionCount] = useState(
+    Math.min(words.length, 10),
+  );
   const [prioritizeShaky, setPrioritizeShaky] = useState(true);
 
   const hasEnoughWords = words.length >= 4;
 
-  // Map lowercase word -> courseId for persisting quiz outcomes
   const wordCourseMap = useMemo(() => {
     const map = new Map<string, Id<"courses">>();
     for (const w of words) {
@@ -121,7 +127,6 @@ export function VocabQuizMode({
     return map;
   }, [words]);
 
-  // Determine the most common difficulty level
   const avgDifficulty = useMemo(() => {
     const diffs = words.map((w) => w.difficulty).filter(Boolean);
     if (diffs.length === 0) return "B1";
@@ -226,7 +231,11 @@ export function VocabQuizMode({
 
   const persistQuizMastery = useCallback(
     async (
-      finalResults: { questionIndex: number; selected: number; correct: number }[],
+      finalResults: {
+        questionIndex: number;
+        selected: number;
+        correct: number;
+      }[],
     ) => {
       const grouped = new Map<
         Id<"courses">,
@@ -285,36 +294,36 @@ export function VocabQuizMode({
   if (phase === "setup") {
     return (
       <div className="max-w-2xl mx-auto space-y-6 animate-slide-up">
-        <Card className="border border-border/70 shadow-lg shadow-accent/5 rounded-2xl overflow-hidden">
-          <CardContent className="p-10 text-center space-y-8">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-accent/15 flex items-center justify-center border border-accent/20 animate-float-slow">
+        <div className="card-playful overflow-hidden">
+          <div className="bg-tint-blue bg-ocean-dots border-b-2 border-accent/20 p-6 sm:p-8 text-center space-y-3">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-card border-2 border-accent/30 flex items-center justify-center">
               <BrainIcon className="w-8 h-8 text-accent" />
             </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold text-foreground tracking-tight">
-                {t.vocabPractice.quizTitle}
-              </h3>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                {t.vocabPractice.quizDesc}
-              </p>
-            </div>
+            <h3 className="text-2xl font-extrabold text-foreground tracking-tight">
+              {t.vocabPractice.quizTitle}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+              {t.vocabPractice.quizDesc}
+            </p>
+          </div>
 
+          <div className="p-6 sm:p-8 text-center space-y-6">
             {!hasEnoughWords ? (
-              <p className="text-sm text-warning bg-warning/10 border border-warning/20 px-4 py-3 rounded-xl max-w-md mx-auto font-medium">
+              <p className="text-sm text-sun bg-tint-sun border-2 border-sun/35 px-4 py-3 rounded-xl max-w-md mx-auto font-bold">
                 {t.vocabPractice.needMoreWords}
               </p>
             ) : (
               <div className="space-y-6">
                 {/* Quiz Configuration Summary */}
-                <div className="bg-muted/40 border border-border/60 rounded-2xl p-5 max-w-md mx-auto space-y-2.5 text-left text-sm">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider text-center mb-2">
+                <div className="bg-surface border-2 border-border rounded-2xl p-5 max-w-md mx-auto space-y-2.5 text-left text-sm">
+                  <p className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider text-center mb-2">
                     {language === "zh" ? "当前测验范围" : "Quiz Configuration"}
                   </p>
                   <div className="flex justify-between items-center gap-4">
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-muted-foreground text-xs font-semibold">
                       {language === "zh" ? "筛选课文" : "Course"}:
                     </span>
-                    <span className="font-semibold text-foreground truncate max-w-[240px]">
+                    <span className="font-bold text-foreground truncate max-w-[240px]">
                       {courseFilter === "all"
                         ? language === "zh"
                           ? "全部课程"
@@ -323,11 +332,11 @@ export function VocabQuizMode({
                           "Selected Course"}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center gap-4 border-t border-border/40 pt-2">
-                    <span className="text-muted-foreground text-xs">
+                  <div className="flex justify-between items-center gap-4 border-t border-border pt-2">
+                    <span className="text-muted-foreground text-xs font-semibold">
                       {language === "zh" ? "词汇分类" : "Category"}:
                     </span>
-                    <span className="font-semibold text-foreground">
+                    <span className="font-bold text-foreground">
                       {categoryFilter === "all"
                         ? language === "zh"
                           ? "全部分类"
@@ -339,15 +348,17 @@ export function VocabQuizMode({
                             : t.vocabulary.extended}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center gap-4 border-t border-border/40 pt-2">
-                    <span className="text-muted-foreground text-xs">
+                  <div className="flex justify-between items-center gap-4 border-t border-border pt-2">
+                    <span className="text-muted-foreground text-xs font-semibold">
                       {language === "zh" ? "符合条件单词数" : "Matched Words"}:
                     </span>
-                    <span className="font-bold text-accent">{words.length}</span>
+                    <span className="font-extrabold text-accent">
+                      {words.length}
+                    </span>
                   </div>
                   {shakyCount > 0 && (
-                    <div className="flex justify-between items-center gap-4 border-t border-border/40 pt-2">
-                      <span className="inline-flex items-center gap-1.5 text-warning text-xs font-semibold">
+                    <div className="flex justify-between items-center gap-4 border-t border-border pt-2.5">
+                      <span className="inline-flex items-center gap-1.5 text-coral text-xs font-extrabold">
                         <FlagIcon className="w-3.5 h-3.5" />
                         {t.vocabPractice.shakyPriority}
                       </span>
@@ -357,11 +368,11 @@ export function VocabQuizMode({
                         aria-checked={prioritizeShaky}
                         onClick={() => setPrioritizeShaky((v) => !v)}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                          prioritizeShaky ? "bg-warning" : "bg-muted"
+                          prioritizeShaky ? "bg-coral" : "bg-muted"
                         }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition ${
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-card shadow transition-transform ${
                             prioritizeShaky ? "translate-x-5" : "translate-x-0"
                           }`}
                         />
@@ -372,7 +383,7 @@ export function VocabQuizMode({
 
                 {/* Question count selector */}
                 <div className="space-y-3">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+                  <label className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider block">
                     {t.vocabPractice.quizWordCount}
                   </label>
                   <div className="flex items-center justify-center gap-3">
@@ -381,11 +392,12 @@ export function VocabQuizMode({
                       .map((n) => (
                         <button
                           key={n}
+                          type="button"
                           onClick={() => setQuestionCount(n)}
-                          className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                          className={`btn-tactile px-6 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
                             questionCount === n
-                              ? "bg-accent text-white shadow-md shadow-accent/25 scale-105"
-                              : "bg-muted text-muted-foreground border border-border hover:bg-muted/80 hover:text-foreground"
+                              ? "bg-accent text-white border-accent"
+                              : "bg-surface text-muted-foreground border-border hover:border-accent/50 hover:text-foreground"
                           }`}
                         >
                           {n}
@@ -393,11 +405,12 @@ export function VocabQuizMode({
                       ))}
                     {words.length < 10 && words.length >= 4 && (
                       <button
+                        type="button"
                         onClick={() => setQuestionCount(words.length)}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                        className={`btn-tactile px-6 py-2.5 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
                           questionCount === words.length
-                            ? "bg-accent text-white shadow-md shadow-accent/25 scale-105"
-                            : "bg-muted text-muted-foreground border border-border hover:bg-muted/80 hover:text-foreground"
+                            ? "bg-accent text-white border-accent"
+                            : "bg-surface text-muted-foreground border-border hover:border-accent/50 hover:text-foreground"
                         }`}
                       >
                         {language === "zh" ? "全部" : "All"} ({words.length})
@@ -407,23 +420,19 @@ export function VocabQuizMode({
                 </div>
 
                 {error && (
-                  <p className="text-sm text-error bg-error/10 border border-error/20 px-4 py-2.5 rounded-xl max-w-md mx-auto">
+                  <p className="text-sm text-coral bg-tint-coral border-2 border-coral/35 px-4 py-2.5 rounded-xl max-w-md mx-auto font-bold">
                     {error}
                   </p>
                 )}
 
-                <Button
-                  variant="primary"
-                  onClick={startQuiz}
-                  className="rounded-xl px-10 py-3.5 shadow-lg shadow-accent/15 cursor-pointer hover:shadow-accent/25 transition-all"
-                >
-                  <SparklesIcon className="w-4 h-4 mr-2 animate-pulse" />
+                <Button variant="primary" onClick={startQuiz} size="lg">
+                  <SparklesIcon className="w-5 h-5" />
                   {t.vocabPractice.startQuiz}
                 </Button>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }
@@ -447,41 +456,33 @@ export function VocabQuizMode({
 
     return (
       <div className="max-w-2xl mx-auto animate-slide-up">
-        <Card className="overflow-hidden border-border/70 shadow-xl shadow-accent/5">
-          <CardContent className="p-16 text-center space-y-8">
-            <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-dashed border-accent/40 animate-spin [animation-duration:15s]" />
-              <div className="absolute -inset-2 rounded-full bg-accent/5 animate-pulse-soft" />
-              <div className="relative w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center shadow-lg shadow-accent/5 border border-accent/20">
-                <SparklesIcon className="w-8 h-8 text-accent animate-pulse" />
-              </div>
+        <div className="card-playful p-10 sm:p-14 text-center space-y-7">
+          <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-2 border-dashed border-accent/40 animate-spin [animation-duration:15s]" />
+            <div className="relative w-16 h-16 rounded-2xl bg-tint-blue border-2 border-accent/30 flex items-center justify-center">
+              <SparklesIcon className="w-8 h-8 text-accent animate-pulse" />
             </div>
+          </div>
 
-            <div className="space-y-3">
-              <h3 className="text-xl font-bold text-foreground tracking-tight">
-                {t.vocabPractice.generating}
-              </h3>
-              <p className="text-sm text-muted-foreground font-medium h-5 flex items-center justify-center animate-pulse transition-all duration-300">
-                {language === "zh"
-                  ? loadingStepsZH[loadingStep]
-                  : loadingStepsEN[loadingStep]}
-              </p>
-            </div>
+          <div className="space-y-2.5">
+            <h3 className="text-xl font-extrabold text-foreground tracking-tight">
+              {t.vocabPractice.generating}
+            </h3>
+            <p className="text-sm text-muted-foreground font-semibold h-5 flex items-center justify-center">
+              {language === "zh"
+                ? loadingStepsZH[loadingStep]
+                : loadingStepsEN[loadingStep]}
+            </p>
+          </div>
 
-            <div className="space-y-2 max-w-xs mx-auto">
-              <div className="w-full h-2 bg-muted rounded-full overflow-hidden relative">
-                <div
-                  className="h-full bg-accent rounded-full transition-all duration-500 ease-out"
-                  style={{ width: `${(loadingStep + 1) * 20}%` }}
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground font-semibold tracking-wider">
-                <span>{(loadingStep + 1) * 20}%</span>
-                <span>100%</span>
-              </div>
+          <div className="space-y-2 max-w-xs mx-auto">
+            <ProgressBar value={(loadingStep + 1) * 20} size="md" />
+            <div className="flex justify-between text-[11px] text-muted-foreground font-bold">
+              <span>{(loadingStep + 1) * 20}%</span>
+              <span>100%</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }
@@ -492,111 +493,99 @@ export function VocabQuizMode({
       questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
     const gradeColor =
       percentage >= 80
-        ? "text-success"
+        ? "text-mint"
         : percentage >= 50
-          ? "text-warning"
-          : "text-error";
+          ? "text-sun"
+          : "text-coral";
     const ringColor =
       percentage >= 80
-        ? "border-success/40 bg-success/10"
+        ? "border-mint bg-tint-mint"
         : percentage >= 50
-          ? "border-warning/40 bg-warning/10"
-          : "border-error/40 bg-error/10";
+          ? "border-sun bg-tint-sun"
+          : "border-coral bg-tint-coral";
 
     return (
       <div className="max-w-2xl mx-auto space-y-8 animate-slide-up">
         {/* Score card */}
-        <Card className="border border-border/70 shadow-lg shadow-accent/5 rounded-2xl overflow-hidden">
-          <CardContent className="p-10 text-center space-y-6">
-            <div
-              className={`w-28 h-28 mx-auto rounded-full border-4 flex items-center justify-center ${ringColor}`}
+        <div className="card-playful p-8 sm:p-10 text-center space-y-6">
+          <div
+            className={`w-28 h-28 mx-auto rounded-full border-4 flex items-center justify-center ${ringColor}`}
+          >
+            <span
+              className={`text-4xl font-extrabold tracking-tight ${gradeColor}`}
             >
-              <span
-                className={`text-4xl font-extrabold tracking-tight ${gradeColor}`}
-              >
-                {percentage}%
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="text-2xl font-bold text-foreground">
-                {t.vocabPractice.quizComplete}
-              </h3>
-              <p className="text-lg text-muted-foreground font-medium">
-                {t.vocabPractice.quizScore
-                  .replace("{score}", String(score))
-                  .replace("{total}", String(questions.length))}
-              </p>
-            </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <Button
-                variant="primary"
-                onClick={handleRetry}
-                className="rounded-xl cursor-pointer"
-              >
-                <RotateCwIcon className="w-4 h-4 mr-2" />
-                {t.vocabPractice.retryQuiz}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={onBack}
-                className="rounded-xl cursor-pointer"
-              >
-                <LayersIcon className="w-4 h-4 mr-2" />
-                {t.vocabPractice.backToCards}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              {percentage}%
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-2xl font-extrabold text-foreground">
+              {t.vocabPractice.quizComplete}
+            </h3>
+            <p className="text-lg text-muted-foreground font-bold">
+              {t.vocabPractice.quizScore
+                .replace("{score}", String(score))
+                .replace("{total}", String(questions.length))}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Button variant="primary" onClick={handleRetry}>
+              <RotateCwIcon className="w-4 h-4" />
+              {t.vocabPractice.retryQuiz}
+            </Button>
+            <Button variant="secondary" onClick={onBack}>
+              <LayersIcon className="w-4 h-4" />
+              {t.vocabPractice.backToCards}
+            </Button>
+          </div>
+        </div>
 
         {/* Wrong answers review */}
         {wrongAnswers.length > 0 && (
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider pl-1">
+            <h4 className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider pl-1">
               {t.vocabPractice.quizReview} ({wrongAnswers.length})
             </h4>
             <div className="space-y-4">
               {wrongAnswers.map((r) => {
                 const q = questions[r.questionIndex];
                 return (
-                  <Card
+                  <div
                     key={r.questionIndex}
-                    className="border border-error/20 bg-error/10 rounded-2xl shadow-sm overflow-hidden animate-slide-up"
+                    className="card-playful border-coral/45 bg-tint-coral/60 p-5 sm:p-6 space-y-4 animate-slide-up"
                   >
-                    <CardContent className="p-6 space-y-4">
-                      <div className="flex items-start gap-2.5">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-error/15 text-error uppercase shrink-0 mt-0.5">
-                          {language === "zh" ? "错题" : "Incorrect"}
-                        </span>
-                        <p className="font-semibold text-foreground leading-snug text-base">
-                          {renderFormattedQuestion(q.question)}
-                        </p>
-                      </div>
-
-                      <div className="grid gap-2.5 text-sm bg-surface p-4 rounded-xl border border-border/50">
-                        <div className="flex items-center gap-2">
-                          <XFilledIcon className="w-4 h-4 text-error shrink-0" />
-                          <span className="text-muted-foreground">
-                            {t.vocabPractice.yourAnswer}:
-                          </span>
-                          <span className="text-error font-medium">
-                            {q.options[r.selected]}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 border-t border-border/40 pt-2.5 mt-0.5">
-                          <CheckFilledIcon className="w-4 h-4 text-success shrink-0" />
-                          <span className="text-muted-foreground">
-                            {t.vocabPractice.correctAnswer}:
-                          </span>
-                          <span className="text-success font-medium">
-                            {q.options[r.correct]}
-                          </span>
-                        </div>
-                      </div>
-                      <p className="text-sm text-foreground/80 leading-relaxed pl-1">
-                        {language === "zh" ? q.explanationCN : q.explanation}
+                    <div className="flex items-start gap-2.5">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-coral text-white uppercase shrink-0 mt-0.5">
+                        {language === "zh" ? "错题" : "Incorrect"}
+                      </span>
+                      <p className="font-bold text-foreground leading-snug text-base">
+                        {renderFormattedQuestion(q.question)}
                       </p>
-                    </CardContent>
-                  </Card>
+                    </div>
+
+                    <div className="grid gap-2.5 text-sm bg-card p-4 rounded-xl border-2 border-border">
+                      <div className="flex items-center gap-2">
+                        <XFilledIcon className="w-4 h-4 text-coral shrink-0" />
+                        <span className="text-muted-foreground">
+                          {t.vocabPractice.yourAnswer}:
+                        </span>
+                        <span className="text-coral font-bold">
+                          {q.options[r.selected]}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 border-t border-border pt-2.5">
+                        <CheckFilledIcon className="w-4 h-4 text-mint shrink-0" />
+                        <span className="text-muted-foreground">
+                          {t.vocabPractice.correctAnswer}:
+                        </span>
+                        <span className="text-mint font-bold">
+                          {q.options[r.correct]}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-foreground leading-relaxed pl-1 font-medium">
+                      {language === "zh" ? q.explanationCN : q.explanation}
+                    </p>
+                  </div>
                 );
               })}
             </div>
@@ -622,143 +611,148 @@ export function VocabQuizMode({
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-slide-up">
       {/* Progress bar */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground font-semibold">
+          <span className="text-muted-foreground font-extrabold">
             {t.vocabPractice.questionOf
               .replace("{current}", String(currentQ + 1))
               .replace("{total}", String(questions.length))}
           </span>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent/10 text-accent">
+          <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-tint-sun text-sun border border-sun/35">
             {typeLabel[question.type] ?? question.type}
           </span>
         </div>
-        <div className="h-2 bg-muted rounded-full overflow-hidden relative">
-          <div
-            className="h-full bg-accent rounded-full transition-all duration-500"
-            style={{ width: `${((currentQ + 1) / questions.length) * 100}%` }}
-          />
-        </div>
+        <ProgressBar
+          value={((currentQ + 1) / questions.length) * 100}
+          size="md"
+        />
       </div>
 
-      {/* Question card */}
-      <Card className="border border-border/70 shadow-lg shadow-accent/5 rounded-2xl overflow-hidden">
-        <CardContent className="p-8 space-y-6">
-          <div className="text-center py-4 px-2">
-            <p className="text-xl md:text-2xl font-bold text-foreground leading-relaxed font-sans">
-              {renderFormattedQuestion(question.question)}
+      {/* Tactile Question Card */}
+      <div className="card-playful p-6 sm:p-8 space-y-6">
+        <div className="text-center py-2 px-2">
+          <p className="text-xl md:text-2xl font-extrabold text-foreground leading-relaxed">
+            {renderFormattedQuestion(question.question)}
+          </p>
+        </div>
+
+        {/* Tactile A/B/C/D Keycap Options */}
+        <div className="grid gap-3">
+          {question.options.map((option, index) => {
+            let optionStyle =
+              "border-border bg-surface hover:border-accent/60 hover:bg-tint-blue/40 cursor-pointer";
+
+            if (isAnswered) {
+              if (index === question.correctIndex) {
+                optionStyle =
+                  "border-mint bg-tint-mint text-foreground font-bold cursor-default";
+              } else if (
+                index === selectedOption &&
+                index !== question.correctIndex
+              ) {
+                optionStyle =
+                  "border-coral bg-tint-coral text-foreground font-bold cursor-default";
+              } else {
+                optionStyle =
+                  "border-border bg-surface text-muted-foreground opacity-55 cursor-default";
+              }
+            } else if (index === selectedOption) {
+              optionStyle =
+                "border-accent bg-tint-blue text-foreground cursor-pointer";
+            }
+
+            return (
+              <button
+                key={index}
+                type="button"
+                onClick={() => handleSelectOption(index)}
+                disabled={isAnswered}
+                className={`btn-tactile w-full text-left p-4 rounded-xl border-2 border-b-[3px] ${optionStyle}`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span
+                    className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                      isAnswered && index === question.correctIndex
+                        ? "bg-mint text-white border-mint"
+                        : isAnswered &&
+                            index === selectedOption &&
+                            index !== question.correctIndex
+                          ? "bg-coral text-white border-coral"
+                          : index === selectedOption
+                            ? "bg-accent text-white border-accent"
+                            : "bg-card text-foreground border-border"
+                    }`}
+                  >
+                    {String.fromCharCode(65 + index)}
+                  </span>
+                  <span className="text-base sm:text-lg font-semibold">
+                    {option}
+                  </span>
+                  {isAnswered && index === question.correctIndex && (
+                    <CheckFilledIcon className="w-5 h-5 text-mint ml-auto shrink-0" />
+                  )}
+                  {isAnswered &&
+                    index === selectedOption &&
+                    index !== question.correctIndex && (
+                      <XFilledIcon className="w-5 h-5 text-coral ml-auto shrink-0" />
+                    )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Vivid Mint / Coral Feedback */}
+        {isAnswered && (
+          <div
+            className={`p-5 rounded-2xl border-2 animate-slide-up space-y-2 ${
+              isCorrect
+                ? "bg-tint-mint border-mint/45 text-foreground"
+                : "bg-tint-coral border-coral/45 text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 font-extrabold text-base">
+              {isCorrect ? (
+                <>
+                  <CheckFilledIcon className="w-5 h-5 text-mint shrink-0" />
+                  <span className="text-mint">{t.vocabPractice.correct}</span>
+                </>
+              ) : (
+                <>
+                  <XFilledIcon className="w-5 h-5 text-coral shrink-0" />
+                  <span className="text-coral">
+                    {t.vocabPractice.incorrect}
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="text-sm text-foreground font-medium leading-relaxed pl-7">
+              {language === "zh" ? question.explanationCN : question.explanation}
             </p>
           </div>
+        )}
 
-          {/* Options */}
-          <div className="grid gap-3.5">
-            {question.options.map((option, index) => {
-              let optionStyle =
-                "border-border bg-surface hover:border-accent/40 hover:bg-accent/5 cursor-pointer hover:-translate-y-0.5 hover:shadow-sm";
-
-              if (isAnswered) {
-                if (index === question.correctIndex) {
-                  optionStyle =
-                    "border-success bg-success/10 text-success font-semibold cursor-default";
-                } else if (
-                  index === selectedOption &&
-                  index !== question.correctIndex
-                ) {
-                  optionStyle =
-                    "border-error bg-error/10 text-error font-semibold cursor-default";
-                } else {
-                  optionStyle =
-                    "border-border bg-muted/20 text-muted-foreground opacity-50 scale-[0.98] cursor-default";
-                }
-              } else if (index === selectedOption) {
-                optionStyle =
-                  "border-accent bg-accent/5 ring-2 ring-accent/20 cursor-pointer";
-              }
-
-              return (
-                <button
-                  key={index}
-                  onClick={() => handleSelectOption(index)}
-                  disabled={isAnswered}
-                  className={`w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 ${optionStyle}`}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <span className="w-8 h-8 rounded-full border-2 border-current/25 flex items-center justify-center text-sm font-extrabold shrink-0">
-                      {String.fromCharCode(65 + index)}
-                    </span>
-                    <span className="text-lg font-medium">{option}</span>
-                    {isAnswered && index === question.correctIndex && (
-                      <CheckFilledIcon className="w-5 h-5 text-success ml-auto shrink-0" />
-                    )}
-                    {isAnswered &&
-                      index === selectedOption &&
-                      index !== question.correctIndex && (
-                        <XFilledIcon className="w-5 h-5 text-error ml-auto shrink-0" />
-                      )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Feedback */}
-          {isAnswered && (
-            <div
-              className={`p-5 rounded-2xl border ${
-                isCorrect
-                  ? "bg-success/10 border-success/25 text-foreground"
-                  : "bg-error/10 border-error/25 text-foreground"
-              } animate-slide-up space-y-2`}
+        {/* Action buttons */}
+        <div className="flex justify-center gap-3 pt-2">
+          {!isAnswered ? (
+            <Button
+              variant="primary"
+              onClick={handleCheckAnswer}
+              disabled={selectedOption === null}
+              size="lg"
             >
-              <div className="flex items-center gap-2.5 font-bold text-base">
-                {isCorrect ? (
-                  <>
-                    <CheckFilledIcon className="w-5 h-5 text-success shrink-0" />
-                    <span className="text-success">
-                      {t.vocabPractice.correct}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <XFilledIcon className="w-5 h-5 text-error shrink-0" />
-                    <span className="text-error">
-                      {t.vocabPractice.incorrect}
-                    </span>
-                  </>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed pl-7">
-                {language === "zh" ? question.explanationCN : question.explanation}
-              </p>
-            </div>
+              {t.vocabPractice.checkAnswer}
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={handleNextQuestion} size="lg">
+              {currentQ + 1 >= questions.length
+                ? t.vocabPractice.quizComplete
+                : t.vocabPractice.nextQuestion}
+              <ChevronRightIcon className="w-4 h-4" />
+            </Button>
           )}
-
-          {/* Action buttons */}
-          <div className="flex justify-center gap-3 pt-2">
-            {!isAnswered ? (
-              <Button
-                variant="primary"
-                onClick={handleCheckAnswer}
-                disabled={selectedOption === null}
-                className="rounded-xl px-10 py-3 cursor-pointer shadow-md"
-              >
-                {t.vocabPractice.checkAnswer}
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                onClick={handleNextQuestion}
-                className="rounded-xl px-10 py-3 cursor-pointer shadow-md"
-              >
-                {currentQ + 1 >= questions.length
-                  ? t.vocabPractice.quizComplete
-                  : t.vocabPractice.nextQuestion}
-                <ChevronRightIcon className="w-4 h-4 ml-1" />
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
