@@ -1,6 +1,5 @@
-export { LearningObjectives } from './LearningObjectives'
-export { FullListening } from './FullListening'
-export { ParagraphAnalysis } from './ParagraphAnalysis'
-export { VocabularyLearning } from './VocabularyLearning'
-export { ComprehensionQuiz } from './ComprehensionQuiz'
-export { ContentReproduction } from './ContentReproduction'
+export { VocabWarmup } from "./VocabWarmup";
+export { GuidedReading } from "./GuidedReading";
+export { PetVocabCloze } from "./PetVocabCloze";
+export { PetReadingQuiz } from "./PetReadingQuiz";
+export { VocabRecallReview } from "./VocabRecallReview";

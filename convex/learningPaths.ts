@@ -1,11 +1,17 @@
 import { query, mutation } from "./_generated/server"
 import { v } from "convex/values"
 import { auth } from "./auth"
-import { difficultyValidator } from "./schema"
+import { difficultyValidator, TOTAL_MODULES } from "./schema"
 import type { MutationCtx } from "./_generated/server"
 import type { Doc, Id } from "./_generated/dataModel"
 
-const TOTAL_MODULES = 6
+function isCourseCompleted(completedModules: ReadonlyArray<number> | undefined): boolean {
+    if (!completedModules || completedModules.length === 0) return false
+    return (
+        new Set(completedModules.filter((m) => m >= 1 && m <= TOTAL_MODULES)).size >=
+        TOTAL_MODULES
+    )
+}
 
 function toPathCoursePreview(course: Doc<"courses">, progress: Doc<"progress"> | null) {
     return {
@@ -15,6 +21,7 @@ function toPathCoursePreview(course: Doc<"courses">, progress: Doc<"progress"> |
         difficulty: course.difficulty,
         wordCount: course.wordCount,
         isPublic: course.isPublic,
+        schemaVersion: course.analyzedData?.schemaVersion ?? 1,
         progress,
     }
 }
@@ -90,13 +97,11 @@ export const update = mutation({
             )
 
             if (newCourseIds.length > 0) {
-                // Find all users who joined this path
                 const userPaths = await ctx.db
                     .query("userPaths")
                     .filter((q) => q.eq(q.field("pathId"), args.id))
                     .collect()
 
-                // Enroll each user in the new courses
                 for (const up of userPaths) {
                     for (const courseId of newCourseIds) {
                         const alreadyJoined = await ctx.db
@@ -118,7 +123,6 @@ export const update = mutation({
         }
 
         const { id, ...updates } = args
-        // Filter out undefined values
         const patch: Record<string, unknown> = {}
         for (const [key, value] of Object.entries(updates)) {
             if (value !== undefined) patch[key] = value
@@ -140,7 +144,6 @@ export const remove = mutation({
         if (!path) throw new Error("Path not found")
         if (path.authorId !== userId.toString()) throw new Error("Not the author")
 
-        // Delete all userPaths records for this path
         const userPaths = await ctx.db
             .query("userPaths")
             .filter((q) => q.eq(q.field("pathId"), args.id))
@@ -166,7 +169,6 @@ export const joinPath = mutation({
             throw new Error("Path not found")
         }
 
-        // Check if already joined
         const existing = await ctx.db
             .query("userPaths")
             .withIndex("by_userId_pathId", (q) =>
@@ -175,14 +177,12 @@ export const joinPath = mutation({
             .first()
         if (existing) return existing._id
 
-        // Insert userPaths record
         const id = await ctx.db.insert("userPaths", {
             userId: userId.toString(),
             pathId: args.pathId,
             addedAt: Date.now(),
         })
 
-        // Batch-enroll in all public courses
         for (const courseId of path.courseIds) {
             const course = await ctx.db.get(courseId)
             if (!course || course.isPublic !== true) continue
@@ -301,8 +301,8 @@ export const get = query({
         )
 
         const validCourses = courses.filter((c) => c !== null)
-        const completedCourses = validCourses.filter(
-            (c) => c.progress?.completedModules?.length === TOTAL_MODULES
+        const completedCourses = validCourses.filter((c) =>
+            isCourseCompleted(c.progress?.completedModules)
         ).length
 
         return {
@@ -330,7 +330,6 @@ export const listMyPaths = query({
                 const path = await ctx.db.get(up.pathId)
                 if (!path) return null
 
-                // Derive progress — parallel queries per course
                 const progressList = await Promise.all(
                     path.courseIds.map((courseId) =>
                         ctx.db
@@ -341,8 +340,8 @@ export const listMyPaths = query({
                             .first()
                     )
                 )
-                const completedCourses = progressList.filter(
-                    (p) => p?.completedModules?.length === TOTAL_MODULES
+                const completedCourses = progressList.filter((p) =>
+                    isCourseCompleted(p?.completedModules)
                 ).length
 
                 return {

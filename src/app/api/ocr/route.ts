@@ -1,5 +1,6 @@
 import { google } from '@ai-sdk/google'
 import { generateText } from 'ai'
+import { GEMINI_MODEL } from '@/lib/constants'
 
 export const maxDuration = 30
 
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
 
         // Use Gemini's vision capability to extract text
         const { text } = await generateText({
-            model: google('gemini-3.5-flash'),
+            model: google(GEMINI_MODEL),
             messages: [
                 {
                     role: 'user',

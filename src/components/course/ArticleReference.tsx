@@ -1,15 +1,20 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Modal, Button, BookOpenIcon } from '@/components/ui'
+import { Modal, Button, BookOpenIcon, LightbulbIcon } from '@/components/ui'
 import { useI18n } from '@/lib/i18n'
+
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
 interface ArticleReferenceProps {
     content: string
     highlightText?: string
+    buttonLabel?: string
 }
 
-export function ArticleReference({ content, highlightText }: ArticleReferenceProps) {
+export function ArticleReference({ content, highlightText, buttonLabel }: ArticleReferenceProps) {
     const [isOpen, setIsOpen] = useState(false)
     const { t } = useI18n()
 
@@ -35,22 +40,23 @@ export function ArticleReference({ content, highlightText }: ArticleReferencePro
 
     // Function to highlight text if highlightText is provided
     const renderParagraph = (paragraph: string, index: number) => {
-        if (!highlightText) {
+        const trimmedHighlight = highlightText?.trim()
+        if (!trimmedHighlight) {
             return <p key={index} className="mb-4 leading-relaxed">{paragraph}</p>
         }
 
         // Check if this paragraph contains the highlight text
         const lowerPara = paragraph.toLowerCase()
-        const lowerHighlight = highlightText.toLowerCase()
+        const lowerHighlight = trimmedHighlight.toLowerCase()
 
         if (lowerPara.includes(lowerHighlight)) {
-            // Split and highlight the matching text
-            const parts = paragraph.split(new RegExp(`(${highlightText})`, 'gi'))
+            // Split and highlight the matching text safely
+            const parts = paragraph.split(new RegExp(`(${escapeRegExp(trimmedHighlight)})`, 'gi'))
             return (
                 <p key={index} className="mb-4 leading-relaxed">
                     {parts.map((part, i) =>
                         part.toLowerCase() === lowerHighlight ? (
-                            <mark key={i} className="bg-yellow-200 dark:bg-yellow-800/40 px-1 rounded">
+                            <mark key={i} className="bg-warning/25 text-foreground font-medium px-1 rounded">
                                 {part}
                             </mark>
                         ) : (
@@ -71,10 +77,10 @@ export function ArticleReference({ content, highlightText }: ArticleReferencePro
                 onClick={() => setIsOpen(true)}
                 variant="secondary"
                 size="sm"
-                aria-label={t.course.viewArticle}
+                aria-label={buttonLabel ?? t.course.viewArticle}
             >
                 <BookOpenIcon className="w-4 h-4 mr-1.5" />
-                {t.course.viewArticle}
+                {buttonLabel ?? t.course.viewArticle}
             </Button>
 
             {/* Article Modal */}
@@ -89,10 +95,11 @@ export function ArticleReference({ content, highlightText }: ArticleReferencePro
                         {paragraphs.map((para, index) => renderParagraph(para, index))}
                     </div>
                 </div>
-                {highlightText && (
+                {highlightText?.trim() && (
                     <div className="mt-6 pt-4 border-t border-border">
-                        <p className="text-sm text-muted-foreground">
-                            💡 {t.course.highlightedText}
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <LightbulbIcon className="w-4 h-4 text-warning shrink-0" />
+                            <span>{t.course.highlightedText}</span>
                         </p>
                     </div>
                 )}

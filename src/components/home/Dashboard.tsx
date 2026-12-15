@@ -18,7 +18,8 @@ import {
     PlusIcon,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
-import { TOTAL_MODULES, CEFR_LEVELS } from "@/lib/constants";
+import { CEFR_LEVELS } from "@/lib/constants";
+import { isCourseCompleted } from "@/lib/progressService";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
 import { VocabularyPractice } from "@/components/vocabulary";
 import { AdminView } from "@/components/admin";
@@ -162,7 +163,7 @@ export function Dashboard({ activeTab, onCreateCourse, onCreatePath, onEditPath 
         const inProgress: typeof standalone = [];
         const completed: typeof standalone = [];
         for (const c of standalone) {
-            if (c.progress?.completedModules?.length === TOTAL_MODULES) completed.push(c);
+            if (isCourseCompleted(c.progress?.completedModules)) completed.push(c);
             else inProgress.push(c);
         }
         return { inProgressCourses: inProgress, completedCourses: completed, standaloneCourses: standalone };

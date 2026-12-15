@@ -82,14 +82,159 @@ export interface Translations {
     highlightedText: string;
     courseProgress: string;
     words: string;
+    whatYouWillMaster: string;
+    coreVocabCount: string;
+    clozeBlanksCount: string;
+    readingQuestionsCount: string;
+    vocabPreviewTitle: string;
+    moreWords: string;
+    petReadyTag: string;
   };
   modules: {
+    // V2 5-module PET Vocab Mastery names
+    warmup: string;
+    reading: string;
+    cloze: string;
+    comprehension: string;
+    recall: string;
+    // Legacy keys kept for backward compatibility
     objectives: string;
     listening: string;
     analysis: string;
     vocabulary: string;
     quiz: string;
     reproduction: string;
+  };
+  warmup: {
+    title: string;
+    subtitle: string;
+    goalsTitle: string;
+    coreWords: string;
+    usefulWords: string;
+    extendedWords: string;
+    collocations: string;
+    memoryTip: string;
+    synonyms: string;
+    exampleSentence: string;
+    knowIt: string;
+    markShaky: string;
+    markedShaky: string;
+    progressLabel: string;
+    shakyCount: string;
+    startReading: string;
+    filterAll: string;
+    filterShaky: string;
+    tapHint: string;
+  };
+  reading: {
+    title: string;
+    subtitle: string;
+    playAll: string;
+    pause: string;
+    resume: string;
+    stop: string;
+    speed: string;
+    slow: string;
+    normal: string;
+    fast: string;
+    highlightOn: string;
+    highlightOff: string;
+    toggleHighlights: string;
+    tapWordHint: string;
+    encounteredCount: string;
+    shakyBadge: string;
+    masteredBadge: string;
+    markAsShaky: string;
+    unmarkShaky: string;
+    collocations: string;
+    memoryTip: string;
+    closePopover: string;
+    proceedToCloze: string;
+  };
+  cloze: {
+    title: string;
+    subtitle: string;
+    partATab: string;
+    partBTab: string;
+    selectBlankHint: string;
+    blankLabel: string;
+    filledProgress: string;
+    checkAll: string;
+    retryMissed: string;
+    continueToPartB: string;
+    scoreSummary: string;
+    allBlanksCorrect: string;
+    coachingTitle: string;
+    whyCorrect: string;
+    distractorNote: string;
+    collocationCue: string;
+    targetWord: string;
+    autoFlaggedShaky: string;
+    skills: {
+      collocation: string;
+      meaning: string;
+      phrasalVerb: string;
+      grammarLink: string;
+    };
+    styles: {
+      synonym: string;
+      definition: string;
+      usageMatch: string;
+    };
+    contextTitle: string;
+    contextHint: string;
+    sentenceFromArticle: string;
+    retryWrongContext: string;
+    partBComplete: string;
+    proceedToReadingQuiz: string;
+    legacyTitle: string;
+    legacyDesc: string;
+    skipForNow: string;
+  };
+  recall: {
+    title: string;
+    subtitle: string;
+    partATab: string;
+    partBTab: string;
+    shakyPriorityBadge: string;
+    cardProgress: string;
+    fillRecallHint: string;
+    showFirstLetter: string;
+    revealAnswer: string;
+    stillShaky: string;
+    gotItMastered: string;
+    sprintComplete: string;
+    sprintCompleteDesc: string;
+    continueToRetell: string;
+    retellTitle: string;
+    retellHint: string;
+    storyBeats: string;
+    usedWordsCount: string;
+    dolphinNotesTitle: string;
+    dolphinNotesDesc: string;
+    finishCourse: string;
+    celebrationTitle: string;
+    celebrationDesc: string;
+    statsMastered: string;
+    statsShakySaved: string;
+    statsClozeScore: string;
+    statsReadingScore: string;
+    practiceShakyCta: string;
+    backToHome: string;
+  };
+  upgrade: {
+    bannerTitle: string;
+    bannerDesc: string;
+    upgradeButton: string;
+    upgrading: string;
+    upgradeSuccess: string;
+    upgradeError: string;
+    confirmTitle: string;
+    confirmDesc: string;
+    badgeV2: string;
+    badgeV1: string;
+    batchUpgrade: string;
+    batchUpgrading: string;
   };
   objectives: {
     title: string;
@@ -145,7 +290,16 @@ export interface Translations {
       mainIdea: string;
       detail: string;
       vocabulary: string;
+      inference: string;
+      attitudePurpose: string;
+      cloze: string;
+      vocabInContext: string;
     };
+    explanation: string;
+    evidenceInPassage: string;
+    highlightInArticle: string;
+    petReadingTitle: string;
+    petReadingSubtitle: string;
   };
   reproduction: {
     title: string;
@@ -231,6 +385,9 @@ export interface Translations {
     coursesCompleted: string;
     coursesInProgress: string;
     vocabularyClicked: string;
+    vocabMastered: string;
+    vocabShaky: string;
+    clozeAccuracy: string;
     quizAccuracy: string;
     accuracy: string;
     mastery: string;
@@ -249,6 +406,28 @@ export interface Translations {
     flipCard: string;
     known: string;
     learning: string;
+    shaky: string;
+    mastered: string;
+    statusAll: string;
+    shakyFilter: string;
+    masteredFilter: string;
+    learningFilter: string;
+    shakyWords: string;
+    masteredWords: string;
+    masteryStatus: string;
+    shakyPriority: string;
+    collocations: string;
+    memoryTip: string;
+    mistakesCount: string;
+    markShaky: string;
+    markMastered: string;
+    quizTypes: {
+      definition: string;
+      fillBlank: string;
+      translate: string;
+      contextMeaning: string;
+      collocation: string;
+    };
     noCourses: string;
     noCoursesDesc: string;
     totalWords: string;
@@ -326,6 +505,11 @@ export interface Translations {
     modulesTitle: string;
     modulesDesc: string;
     moduleDescriptions: {
+      warmup: string;
+      reading: string;
+      cloze: string;
+      comprehension: string;
+      recall: string;
       objectives: string;
       listening: string;
       analysis: string;
@@ -420,6 +604,9 @@ export interface Translations {
     totalPublicCourses: string;
     totalPaths: string;
     totalEnrollments: string;
+    format: string;
+    upgradeToV2: string;
+    upgrading: string;
   };
   footer: {
     product: string;
@@ -500,7 +687,7 @@ export const zh: Translations = {
     imageTab: "上传图片",
     textPlaceholder: "在此粘贴英文文章（建议350-600词）...",
     imageDropzone: "拖拽图片到此处，或点击选择",
-    analyzing: "正在分析文章...",
+    analyzing: "正在生成 PET 词汇课程...",
     wordCount: "词数",
     recommended: "推荐范围：350-600词",
     tooShort: "文章太短，建议至少350词",
@@ -529,13 +716,26 @@ export const zh: Translations = {
     pleaseSignIn: "请先登录以加入课程",
     viewArticle: "查看原文",
     articleReference: "文章原文",
-    highlightedText: "高亮文本显示该词在文章中的位置",
+    highlightedText: "高亮文本显示该词或依据在文章中的位置",
     courseProgress: "课程进度",
     words: "词",
+    whatYouWillMaster: "本课 PET 词汇与题型概览",
+    coreVocabCount: "{count} 个核心词",
+    clozeBlanksCount: "{count} 空完形填空",
+    readingQuestionsCount: "{count} 道 PET 阅读题",
+    vocabPreviewTitle: "核心目标词汇预览",
+    moreWords: "+ 还有 {count} 个词",
+    petReadyTag: "PET 词汇精练版",
   },
 
   // Module Names
   modules: {
+    warmup: "核心词汇预习",
+    reading: "沉浸阅读与听力",
+    cloze: "PET 完形与语境词汇",
+    comprehension: "PET 阅读理解精练",
+    recall: "词汇通关与复述",
+    // Legacy keys kept for backward compatibility
     objectives: "学习目标",
     listening: "整体听读",
     analysis: "分段精讲",
@@ -544,13 +744,154 @@ export const zh: Translations = {
     reproduction: "内容复现",
   },
 
-  // Module 1: Objectives
+  // Module 1: Core Vocab Warmup
+  warmup: {
+    title: "核心词汇预习",
+    subtitle: "先熟悉本文 PET 高频词和常用搭配，读文章更轻松",
+    goalsTitle: "本课学习目标",
+    coreWords: "核心考点词",
+    usefulWords: "实用迁移词",
+    extendedWords: "拓展词汇",
+    collocations: "常用搭配",
+    memoryTip: "记忆小窍门",
+    synonyms: "近义词",
+    exampleSentence: "课文原句",
+    knowIt: "我认识",
+    markShaky: "容易忘",
+    markedShaky: "已标容易忘",
+    progressLabel: "已预习 {reviewed} / {total} 词",
+    shakyCount: "{count} 个容易忘",
+    startReading: "进入沉浸阅读",
+    filterAll: "全部",
+    filterShaky: "容易忘",
+    tapHint: "点击卡片听发音、看搭配与记忆技巧，标出你容易忘的词",
+  },
+
+  // Module 2: Guided Reading & Audio
+  reading: {
+    title: "沉浸阅读与听力",
+    subtitle: "边听边读，点击文章中的高亮词汇随时查义、听发音、标易忘",
+    playAll: "播放全文",
+    pause: "暂停",
+    resume: "继续",
+    stop: "停止",
+    speed: "语速",
+    slow: "慢速",
+    normal: "正常",
+    fast: "快速",
+    highlightOn: "核心词高亮：开",
+    highlightOff: "核心词高亮：关",
+    toggleHighlights: "切换核心词高亮",
+    tapWordHint: "点击任意高亮词听发音、看搭配，并一键标记「容易忘」",
+    encounteredCount: "文中已查阅 {count} / {total} 词",
+    shakyBadge: "容易忘",
+    masteredBadge: "已掌握",
+    markAsShaky: "标为容易忘",
+    unmarkShaky: "记住了，取消标记",
+    collocations: "常用搭配",
+    memoryTip: "记忆小窍门",
+    closePopover: "关闭",
+    proceedToCloze: "进入 PET 完形与语境词汇",
+  },
+
+  // Module 3: PET Cloze & Context Vocab
+  cloze: {
+    title: "PET 完形与语境词汇",
+    subtitle: "剑桥 PET Part 5 完形填空 + 语境选词义，在真实句子里彻底记住词义与搭配",
+    partATab: "Part A · PET 完形填空",
+    partBTab: "Part B · 语境选词义",
+    selectBlankHint: "点击文章中的编号空格，在下方选出最合适的 PET 选项",
+    blankLabel: "第 {num} 空",
+    filledProgress: "已填 {filled} / {total} 空",
+    checkAll: "提交并批改",
+    retryMissed: "重做错空 ({count})",
+    continueToPartB: "进入 Part B：语境选词义",
+    scoreSummary: "完形得分：{score} / {total}",
+    allBlanksCorrect: "太棒了！完形填空全部正确！",
+    coachingTitle: "PET 考点解析",
+    whyCorrect: "为什么选这一项",
+    distractorNote: "干扰项辨析",
+    collocationCue: "固定搭配 / 语境线索",
+    targetWord: "核心词",
+    autoFlaggedShaky: "答错的词已自动加入「容易忘」清单，将在第 5 关重点巩固",
+    skills: {
+      collocation: "固定搭配",
+      meaning: "语境词义",
+      phrasalVerb: "短语动词",
+      grammarLink: "语法衔接",
+    },
+    styles: {
+      synonym: "近义替换",
+      definition: "语境释义",
+      usageMatch: "用法辨析",
+    },
+    contextTitle: "语境选词义",
+    contextHint: "结合课文原句，选出高亮词在此处的最准确含义或近义表达",
+    sentenceFromArticle: "课文原句",
+    retryWrongContext: "重做错题 ({count})",
+    partBComplete: "语境词汇实战全部通关！",
+    proceedToReadingQuiz: "进入 PET 阅读理解",
+    legacyTitle: "当前课程为旧版格式（暂无 PET 完形填空）",
+    legacyDesc: "免费一键升级为 PET 词汇版（V2），即可解锁交互式完形填空与语境选词义题。",
+    skipForNow: "暂不升级，跳过本关",
+  },
+
+  // Module 5: Active Vocab Recall & Retell
+  recall: {
+    title: "词汇通关与复述",
+    subtitle: "先攻克容易忘的词，再用核心词复述故事，把单词真正变成自己的",
+    partATab: "Step 1 · 易忘词主动回忆",
+    partBTab: "Step 2 · 关键词复述与海豚笔记",
+    shakyPriorityBadge: "优先复习容易忘的词",
+    cardProgress: "剩余 {remaining} 词 · 已通关 {cleared} / {total}",
+    fillRecallHint: "根据句意和中文提示，试着说出空缺单词再核对答案",
+    showFirstLetter: "首字母提示",
+    revealAnswer: "查看答案",
+    stillShaky: "还容易忘（稍后再测）",
+    gotItMastered: "记住了！（已掌握）",
+    sprintComplete: "本课核心词全部通关！",
+    sprintCompleteDesc: "你已经主动回忆完所有目标词汇，接下来用这些词复述一遍文章吧。",
+    continueToRetell: "进入关键词复述",
+    retellTitle: "用核心词汇复述文章",
+    retellHint: "按故事脉络提示试着复述内容，点击关键词可听发音并打卡",
+    storyBeats: "故事脉络提示",
+    usedWordsCount: "已使用 {used} / {total} 个关键词",
+    dolphinNotesTitle: "海豚词汇笔记",
+    dolphinNotesDesc: "轻松回顾本课高频搭配、词义陷阱和记忆要点",
+    finishCourse: "完成本课学习",
+    celebrationTitle: "太棒了！本课学习完成！",
+    celebrationDesc: "你已完成 PET 词汇预习、沉浸阅读、完形填空、阅读理解和主动回忆全流程。",
+    statsMastered: "已掌握词汇",
+    statsShakySaved: "待巩固易忘词",
+    statsClozeScore: "完形正确率",
+    statsReadingScore: "阅读正确率",
+    practiceShakyCta: "去词汇中心练易忘词",
+    backToHome: "返回我的课程",
+  },
+
+  // V1 -> V2 Upgrade
+  upgrade: {
+    bannerTitle: "升级到 PET 词汇强化版（V2）",
+    bannerDesc: "免费重新分析本课，解锁 PET 完形填空、语境选词义、词块搭配与易忘词追踪。",
+    upgradeButton: "一键免费升级",
+    upgrading: "正在升级课程（约 15–25 秒）...",
+    upgradeSuccess: "升级成功！已开启 PET 词汇强化版。",
+    upgradeError: "升级失败，请稍后重试。",
+    confirmTitle: "升级课程到 PET 词汇版（V2）",
+    confirmDesc: "将使用 AI 免费重新分析原文以生成 PET 完形填空、语境词义题和词汇搭配（不扣积分）。当前进度会安全适配到 5 模块结构。",
+    badgeV2: "V2 PET",
+    badgeV1: "V1 旧版",
+    batchUpgrade: "一键升级全部旧版 ({count})",
+    batchUpgrading: "正在升级 {current} / {total}...",
+  },
+
+  // Legacy Module 1: Objectives
   objectives: {
     title: "本课学习目标",
     afterLearning: "完成本课后，你将能够：",
   },
 
-  // Module 2: Listening
+  // Legacy Module 2: Listening
   listening: {
     title: "听读全文",
     playAll: "播放全文",
@@ -562,7 +903,7 @@ export const zh: Translations = {
     fast: "快速",
   },
 
-  // Module 3: Analysis
+  // Legacy Module 3: Analysis
   analysis: {
     title: "分段精讲",
     paragraph: "段落",
@@ -573,7 +914,7 @@ export const zh: Translations = {
     stop: "停止",
   },
 
-  // Module 4: Vocabulary
+  // Legacy Module 4: Vocabulary
   vocabulary: {
     title: "词汇学习",
     essential: "必须理解",
@@ -585,7 +926,7 @@ export const zh: Translations = {
     wordsReviewed: "已复习单词",
   },
 
-  // Module 5: Quiz
+  // Module 4: PET Reading Comprehension Quiz
   quiz: {
     title: "理解检测",
     question: "问题",
@@ -604,13 +945,22 @@ export const zh: Translations = {
     round: "第",
     roundSuffix: "遍",
     questionTypes: {
-      mainIdea: "主旨理解",
+      mainIdea: "主旨大意",
       detail: "细节定位",
       vocabulary: "词义理解",
+      inference: "推理判断",
+      attitudePurpose: "态度与目的",
+      cloze: "PET 完形填空",
+      vocabInContext: "语境选词义",
     },
+    explanation: "题目解析",
+    evidenceInPassage: "原文依据",
+    highlightInArticle: "在原文中高亮查看",
+    petReadingTitle: "PET 阅读理解精练",
+    petReadingSubtitle: "剑桥 PET Part 3 题型训练：主旨、细节、推理与作者态度",
   },
 
-  // Module 6: Reproduction
+  // Legacy Module 6: Reproduction
   reproduction: {
     title: "内容复现",
     timeline: "时间线排序",
@@ -705,7 +1055,10 @@ export const zh: Translations = {
     coursesCompleted: "已完成课程",
     coursesInProgress: "学习中",
     vocabularyClicked: "已查阅词汇",
-    quizAccuracy: "测验正确率（按题型）",
+    vocabMastered: "已掌握词汇",
+    vocabShaky: "待巩固易忘词",
+    clozeAccuracy: "完形正确率",
+    quizAccuracy: "PET 各题型正确率",
     accuracy: "正确率",
     mastery: "掌握度",
     vocabularyMastery: "词汇掌握度（按等级）",
@@ -725,6 +1078,28 @@ export const zh: Translations = {
     flipCard: "点击翻转",
     known: "已掌握",
     learning: "学习中",
+    shaky: "容易忘",
+    mastered: "已掌握",
+    statusAll: "全部状态",
+    shakyFilter: "容易忘",
+    masteredFilter: "已掌握",
+    learningFilter: "学习中",
+    shakyWords: "容易忘",
+    masteredWords: "已掌握",
+    masteryStatus: "掌握状态",
+    shakyPriority: "优先测验容易忘的词",
+    collocations: "常用搭配",
+    memoryTip: "记忆小窍门",
+    mistakesCount: "错 {count} 次",
+    markShaky: "标为容易忘",
+    markMastered: "标为已掌握",
+    quizTypes: {
+      definition: "释义选择",
+      fillBlank: "句中填空",
+      translate: "中英匹配",
+      contextMeaning: "语境选词义",
+      collocation: "固定搭配",
+    },
     noCourses: "暂无词汇",
     noCoursesDesc: "加入课程后，这里会显示课程中的词汇供你练习",
     totalWords: "总词汇",
@@ -769,14 +1144,14 @@ export const zh: Translations = {
   landing: {
     heroTitle: "Dolphin English",
     heroSubtitle: "通过真实文章提升你的英语听说读写能力。覆盖 A1-C2 全 CEFR 等级。",
-    heroNote: "粘贴一篇英文文章，系统会自动拆解为目标、听读、精讲、词汇、测验和复现练习，让一篇素材真正变成一堂可完成的课。",
+    heroNote: "粘贴一篇英文文章，自动生成对标剑桥 PET 的词汇预习、沉浸听读、完形填空、语境选词义、阅读理解和主动回忆，让背单词不再背完就忘。",
     startLearning: "开始学习",
     learnMore: "了解更多",
     readyToStart: "准备好开启你的旅程了吗？",
     featuresTitle: "功能特点",
     whyChoose: "为什么选择海豚英语？",
     whyChooseDesc: "AI 赋能的现代英语学习方式，基于真实世界内容。",
-    version: "v1.0 公测版",
+    version: "v2.0 PET 词汇强化版",
     stats: {
       levels: "CEFR 等级",
       ai: "AI 生成",
@@ -792,15 +1167,20 @@ export const zh: Translations = {
     flow: {
       importTitle: "导入真实文章",
       importDesc: "粘贴文本或上传图片，把你真正想读的内容变成课程素材。",
-      analyzeTitle: "AI 结构化拆解",
-      analyzeDesc: "自动识别难度、段落重点、语言点、词汇层级和理解题。",
-      practiceTitle: "按模块完成训练",
-      practiceDesc: "从目标到复现逐步推进，学习过程清晰、可继续、可追踪。",
+      analyzeTitle: "AI 生成 PET 词汇课",
+      analyzeDesc: "自动提取高频词汇、词块搭配与记忆技巧，生成完形填空、语境词义和阅读理解题。",
+      practiceTitle: "五步高频复现",
+      practiceDesc: "预习 → 精读点词 → 完形实战 → 阅读理解 → 易忘词通关，一篇文章记牢核心词。",
     },
     modulesLabel: "课程结构",
-    modulesTitle: "六个模块，覆盖一篇文章的完整吸收过程",
-    modulesDesc: "每节课围绕同一篇文章展开，训练听读理解、语言分析、词汇迁移和输出复现。",
+    modulesTitle: "五个模块，用 PET 实战彻底记住核心词汇",
+    modulesDesc: "告别枯燥分段精讲，围绕同一篇文章设计多轮词汇复现、完形填空和语境辨析。",
     moduleDescriptions: {
+      warmup: "先预习核心 PET 词、固定搭配和记忆窍门，提前标出容易忘的词。",
+      reading: "边听边读全文，点按高亮词随时听发音、看搭配并标记易忘词。",
+      cloze: "剑桥 PET Part 5 交互式完形填空 + 语境选词义，错词自动归集。",
+      comprehension: "主旨、细节、推理与作者态度四类 PET 阅读题，附双语解析与原文依据。",
+      recall: "优先攻克易忘词的主动回忆挑战，搭配关键词复述和海豚笔记收尾。",
       objectives: "先明确本课要掌握的能力和语言点。",
       listening: "完整听读文章，建立整体语感和上下文。",
       analysis: "逐段拆解句子、语法、表达和中文解释。",
@@ -816,20 +1196,20 @@ export const zh: Translations = {
     joinThousands: "加入成千上万的学习者，通过我们的 AI 平台提升英语技能。",
     features: {
       daily: {
-        title: "每天 30 分钟",
-        desc: "短小精悍的课程，专为忙碌的你设计。",
+        title: "每天 25 分钟",
+        desc: "短小精悍的 PET 词汇精练课，专为高频坚持设计。",
       },
       real: {
         title: "真实文章",
-        desc: "告别枯燥教科书，从真实新闻和故事中学习。",
+        desc: "告别枯燥教科书，从真实新闻和故事中记牢单词。",
       },
       level: {
         title: "A1-C2 全等级",
-        desc: "覆盖全 CEFR 等级，从入门到精通，满足不同阶段学习需求。",
+        desc: "覆盖全 CEFR 等级，深度贴合剑桥 PET (B1) 备考需求。",
       },
       ai: {
-        title: "AI 深度分析",
-        desc: "对文章词汇和句式的深度解析。",
+        title: "AI 完形与语境出题",
+        desc: "自动生成高质量 PET 完形填空、词义辨析与易忘词复训。",
       },
     },
   },
@@ -855,7 +1235,7 @@ export const zh: Translations = {
       {
         value: "0",
         title: "学习已生成课程",
-        desc: "听读、精讲、测验、复习进度不再额外扣点。",
+        desc: "听读、完形、测验、复习进度不再额外扣点。",
       },
     ],
     creditModelLabel: "扣点规则",
@@ -865,12 +1245,12 @@ export const zh: Translations = {
       course: {
         cost: "10 点",
         title: "AI 生成课程",
-        desc: "从一篇文章生成目标、听读、精讲、词汇、测验和复现模块。",
+        desc: "从一篇文章生成核心词汇预习、听读、PET 完形填空、阅读理解和主动回忆模块。",
       },
       quiz: {
         cost: "3 点",
         title: "额外 AI 测验",
-        desc: "针对课程词汇或错题生成一组新的个性化练习。",
+        desc: "针对课程词汇或易忘词生成一组新的个性化练习。",
       },
       sentences: {
         cost: "1 点",
@@ -935,6 +1315,9 @@ export const zh: Translations = {
     totalPublicCourses: "公共课程总数",
     totalPaths: "学习路径总数",
     totalEnrollments: "总注册数",
+    format: "课程版本",
+    upgradeToV2: "升级到 V2",
+    upgrading: "升级中...",
   },
 
   // Footer

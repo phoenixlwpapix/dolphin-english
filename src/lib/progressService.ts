@@ -1,11 +1,32 @@
 // Pure utility functions for progress calculations
 // Database operations are now handled by Convex in convex/progress.ts
 
-const TOTAL_MODULES = 6
+import { TOTAL_MODULES } from "./constants"
 
-export function getProgressPercentage(completedModules: number[] | undefined): number {
-    if (!completedModules) return 0
-    return Math.round((completedModules.length / TOTAL_MODULES) * 100)
+export function getCompletedModuleCount(
+    completedModules: number[] | undefined,
+    totalModules: number = TOTAL_MODULES
+): number {
+    if (!completedModules || completedModules.length === 0) return 0
+    return new Set(
+        completedModules.filter((m) => m >= 1 && m <= totalModules)
+    ).size
+}
+
+export function isCourseCompleted(
+    completedModules: number[] | undefined,
+    totalModules: number = TOTAL_MODULES
+): boolean {
+    return getCompletedModuleCount(completedModules, totalModules) >= totalModules
+}
+
+export function getProgressPercentage(
+    completedModules: number[] | undefined,
+    totalModules: number = TOTAL_MODULES
+): number {
+    if (!completedModules || totalModules <= 0) return 0
+    const completedCount = getCompletedModuleCount(completedModules, totalModules)
+    return Math.min(100, Math.round((completedCount / totalModules) * 100))
 }
 
 export function isModuleAccessible(

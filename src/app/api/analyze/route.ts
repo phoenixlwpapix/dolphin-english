@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
-import { articleAnalysisSchema } from "@/lib/schemas";
+import { GEMINI_MODEL } from "@/lib/constants";
+import { articleAnalysisSchema, type ClozeTest } from "@/lib/schemas";
 
 export const maxDuration = 60;
 
@@ -61,7 +62,6 @@ function extractTitleFromText(text: string): {
   const isLikelyTitle = wordCount <= 15 && !endsWithPeriod;
 
   if (isLikelyTitle) {
-    // 移除第一行作为标题，剩余内容作为文章正文
     const contentWithoutTitle = lines.slice(1).join("\n").trim();
     return { title: firstLine, contentWithoutTitle };
   }
@@ -69,64 +69,164 @@ function extractTitleFromText(text: string): {
   return { title: null, contentWithoutTitle: text };
 }
 
-function getAnalysisPrompt(extractedTitle: string | null, targetDifficulty: string | null) {
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Normalize accidental cloze blank markers (e.g. [1], (1), ___1___, {1}, {{ 1 }})
+ * into canonical {{1}} tokens and verify every blank exists in the passage.
+ */
+function normalizeAndValidateCloze(clozeTest: ClozeTest): {
+  cloze: ClozeTest;
+  isValid: boolean;
+  missingNumbers: number[];
+} {
+  let passage = clozeTest.passage;
+
+  // Deduplicate & sort blanks by number ascending
+  const seen = new Set<number>();
+  const sortedBlanks = [...clozeTest.blanks]
+    .sort((a, b) => a.number - b.number)
+    .filter((blank) => {
+      if (seen.has(blank.number)) return false;
+      seen.add(blank.number);
+      return true;
+    });
+
+  for (const blank of sortedBlanks) {
+    const n = String(blank.number);
+    const nEsc = escapeRegExp(n);
+    const canonical = `{{${n}}}`;
+
+    // Normalize whitespace inside double braces first: {{ 1 }} -> {{1}}
+    passage = passage.replace(
+      new RegExp(`\\{\\{\\s*${nEsc}\\s*\\}\\}`, "g"),
+      canonical,
+    );
+
+    if (!passage.includes(canonical)) {
+      // Try normalizing common alternative blank styles for this specific number
+      const fallbackPatterns = [
+        new RegExp(`_{2,}\\s*${nEsc}\\s*_{2,}`, "g"),
+        new RegExp(`_${nEsc}_`, "g"),
+        new RegExp(`(?<!\\w)\\[\\s*${nEsc}\\s*\\](?!\\w)`, "g"),
+        new RegExp(`(?<!\\w)\\(\\s*${nEsc}\\s*\\)(?!\\w)`, "g"),
+        new RegExp(`(?<!\\{)\\{\\s*${nEsc}\\s*\\}(?!\\})`, "g"),
+      ];
+
+      for (const pattern of fallbackPatterns) {
+        if (pattern.test(passage)) {
+          passage = passage.replace(pattern, canonical);
+          break;
+        }
+      }
+    }
+  }
+
+  const missingNumbers: number[] = [];
+  for (const blank of sortedBlanks) {
+    const token = `{{${blank.number}}}`;
+    const occurrences = passage.split(token).length - 1;
+    if (occurrences !== 1) {
+      missingNumbers.push(blank.number);
+    }
+  }
+
+  return {
+    cloze: {
+      ...clozeTest,
+      passage,
+      blanks: sortedBlanks,
+    },
+    isValid: missingNumbers.length === 0 && sortedBlanks.length >= 5,
+    missingNumbers,
+  };
+}
+
+function getAnalysisPrompt(
+  extractedTitle: string | null,
+  targetDifficulty: string | null,
+) {
   const titleInstruction = extractedTitle
     ? `1. **Title**: Use the provided title: "${extractedTitle}"`
-    : `1. **Title**: Generate a descriptive title for this article`;
+    : `1. **Title**: Generate a concise, descriptive title for this article`;
 
+  const levelLabel = targetDifficulty ?? "B1 (Cambridge PET)";
   const difficultyNote = targetDifficulty
-    ? `\nIMPORTANT: The user has designated this course as **${targetDifficulty}** level. Please calibrate all vocabulary explanations, language point complexity, and quiz difficulty to suit a ${targetDifficulty} learner.\n`
-    : '';
+    ? `\nIMPORTANT: The user has designated this course as **${targetDifficulty}** level. Calibrate vocabulary selection, PET-style distractors, explanations, and reading questions to a ${targetDifficulty} learner preparing for Cambridge English exams (PET / B1 Preliminary style).\n`
+    : `\nIMPORTANT: Optimize this course for Cambridge PET (B1 Preliminary) vocabulary mastery and reading exam skills, calibrated to the article's assessed CEFR level.\n`;
 
-  return `You are an expert English language teaching assistant specializing in content analysis across all CEFR levels.${difficultyNote}
+  return `You are an expert Cambridge PET (B1 Preliminary) English teacher and vocabulary retention coach helping young learners (ages 10–15) truly remember words through reading.${difficultyNote}
 
-Analyze the following English article and provide:
+Analyze the following English article and produce a structured V2 PET Vocabulary Mastery course (do NOT produce paragraph-by-paragraph breakdowns):
 
 ${titleInstruction}
+
 2. **Difficulty Assessment**:
-   - Level: Assess the CEFR level (A1, A2, B1, B2, C1, or C2)
-   - Word count
-   - Percentage of vocabulary beyond the assessed level
-   - Brief explanation of the difficulty
+   - level: CEFR level (A1, A2, B1, B2, C1, or C2)
+   - wordCount: total word count
+   - advancedVocabPercentage: percentage of words above the assessed level
+   - assessment: brief explanation of the difficulty
 
-3. **Learning Objectives**: Generate 3-5 clear learning objectives. For EACH objective, provide BOTH:
-   - "en": English version starting with an action verb (understand, recognize, use, explain, etc.)
-   - "zh": Chinese version starting with an action verb (理解, 识别, 运用, 解释, 掌握, 学会, etc.)
+3. **Learning Objectives** (3–4 items):
+   - Concise bilingual objectives ("en" and "zh") focused on mastering key vocabulary, collocations, and PET reading skills for this article.
 
-4. **Paragraph Analysis**: For each paragraph:
-   - "summary": One-sentence summary in simplified English
-   - "summaryZH": One-sentence summary in Chinese (中文)
-   - 2-3 key language points, each with:
-   IMPORTANT: There must be at least 2 paragraph entries. If the article has only one paragraph, split it into 2-3 logical sections (e.g., by topic shift, time sequence, or idea progression) and analyze each section as a separate paragraph entry.
-     - "point": The language point title (e.g., "Present Perfect Tense")
-     - "explanation": Simple English explanation
-     - "explanationZH": Chinese explanation (中文解释)
-     - "example": An example sentence using this point
+4. **Core Vocabulary** (10–14 items, strictly from the article):
+   - Prioritize high-utility Cambridge PET vocabulary, collocations, and phrasal verbs that learners often forget.
+   - Categories:
+     - "essential": core words needed to understand this passage and common in PET
+     - "transferable": high-frequency cross-topic words & collocations
+     - "extended": stretch words for deeper vocabulary growth
+   - For EACH item include:
+     - "word": the exact word/phrase from the article (or its base form)
+     - "pronunciation": IPA pronunciation (e.g., /dɪˈtɜːrmɪnd/)
+     - "partOfSpeech": short tag ("n.", "v.", "adj.", "adv.", "phr. v.", etc.)
+     - "cefrLevel": word-level CEFR tag (A1–C2)
+     - "definition": simple, clear English definition suited to ${levelLabel}
+     - "definitionCN": concise, accurate Chinese definition
+     - "originalSentence": VERBATIM sentence copied from the article containing this word
+     - "collocations": 2–3 natural Cambridge PET collocations using this word (e.g., "make a decision", "pay attention to")
+     - "memoryTip": short English memory hook (root/affix breakdown, contrast with a familiar word, or vivid mental image)
+     - "memoryTipZH": kid-friendly Chinese memory hook (词根词缀拆解、对比记忆或形象联想，帮助孩子不再忘词)
+     - "synonyms": 1–3 simple English synonyms or paraphrases
 
-5. **Vocabulary**: Extract 8-15 key vocabulary items:
-   - Essential: Must understand for this article
-   - Transferable: Useful for other contexts
-   - Extended: For advanced learners
-   Include phonetic pronunciation, simple English definition, Chinese definition (definitionCN), and the original sentence from the article.
+5. **PET Part 5 Multiple-Choice Cloze ("clozeTest")**:
+   - Write a coherent 130–190 word PET Part 5 exam-style passage adapted from/summarizing the article's story and ideas.
+   - Include EXACTLY 6 numbered gaps formatted STRICTLY as {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}} inside "passage" (each number used ONCE, never use [1], (1), or ___1___).
+   - Provide 6 matching entries in "blanks" (numbered 1 to 6):
+     - Each blank MUST test a word from your "vocabulary" list (or its exact PET collocation/phrasal verb).
+     - "options": EXACTLY 4 choices (A/B/C/D) that MUST share the SAME part of speech and grammatical form so the student cannot guess by grammar alone.
+     - Make distractors authentic Cambridge PET confusables (e.g. make/do/take/give, say/tell/speak/talk, remember/remind/forget/miss).
+     - "correctAnswer": randomize index across 0–3.
+     - "targetWord": the base word from your "vocabulary" list tested by this blank.
+     - "testedSkill": one of "collocation", "meaning", "phrasal-verb", or "grammar-link".
+     - "explanation" (EN) & "explanationZH" (ZH): briefly explain why the answer fits (highlight the collocation/context clue) AND why the trickiest distractor(s) fail.
+   - Include brief "instructionEn" and "instructionZh".
 
-6. **Quiz Questions**: Create 5-8 comprehension questions:
-   - Main idea questions
-   - Detail questions (answers can be found in specific parts of the text)
-   - Vocabulary in context questions
-   Include 4 options each, the correct answer index, and a reference quote from the article.
+6. **Vocabulary-in-Context Questions ("vocabInContext")** (4–6 items):
+   - Test words from your "vocabulary" list (prefer words NOT already tested as cloze answers so more words get active retrieval!).
+   - Each question MUST quote a VERBATIM "sentence" from the article containing "targetWord".
+   - Mix "questionStyle" across "synonym" (closest meaning in this sentence), "definition" (what the word means in this context), and "usage-match" (which option/sentence uses the word with the same meaning).
+   - Include "id" ("vic-1", "vic-2", ...), "questionEn", "questionZh", 4 plausible "options", randomized "correctAnswer" (0–3), and bilingual "explanation" + "explanationZH" referencing context clues in the sentence.
 
-7. **Dolphin Summary (海豚小结)**: Write a casual, warm lesson wrap-up in the voice of a friendly dolphin tutor. Create TWO versions:
-   - "dolphinSummary": Chinese version (primary). Aimed at Chinese English learners. Cover 2-3 key grammar points and language structures from this specific article. Reference actual sentences from the article as examples. Explain tricky distinctions learners commonly confuse (e.g., adjective vs. gerund, different tense usages). Use a relaxed, encouraging tone — like a patient friend explaining things over coffee. End with brief encouragement. 200-400 Chinese characters.
-   - "dolphinSummaryEN": English version covering the same grammar/language points, adapted for English-speaking learners. 150-300 words.
+7. **PET Part 3 Reading Comprehension ("quizQuestions")** (5–6 items):
+   - Distribute across PET Part 3 types: "main-idea" (1), "detail" (2), "inference" (1–2), and "attitude-purpose" (1).
+   - Use natural PET paraphrasing in the correct option (do NOT reward naive word-matching).
+   - Include "id" ("q-1", "q-2", ...), 4 "options", randomized "correctAnswer" (0–3), verbatim "sourceReference" quote from the article, and concise bilingual "explanation" + "explanationZH".
 
-   Tone: Address the reader directly ("你"/"you"), be conversational not textbook-formal, naturally weave in 1-2 dolphin/ocean metaphors (e.g., "让我们潜入这篇文章的语法海洋", "Let's dive into the grammar"), and keep it fun and approachable.
+8. **Active Retell Beats ("retellPrompts")** (4 items):
+   - 4 chronological beats ("order": 1 to 4) summarizing the flow of the article.
+   - Each beat has a short "cueEn" (< 15 words), "cueZh", and 2–3 "keywords" chosen from your "vocabulary" list.
 
-Important guidelines:
-- Adapt your language complexity based on the assessed CEFR level
-- All language points should be practical and immediately usable
-- Questions should test genuine understanding, not just word matching
-- Make sure vocabulary definitions are accessible to learners at the assessed level
-- Learning objectives and paragraph summaries MUST be provided in BOTH English and Chinese`;
+9. **Dolphin Tutor Wrap-up ("dolphinSummary" & "dolphinSummaryEN")**:
+   - Warm, encouraging dolphin-tutor note spotlighting 2–3 tricky collocations or easily confused word pairs from this article.
+   - "dolphinSummary": 150–250 Chinese characters; "dolphinSummaryEN": 100–180 English words.
+
+Quality rules:
+- Every "originalSentence", "vocabInContext[].sentence", and "quizQuestions[].sourceReference" MUST be verbatim from the article.
+- Randomize "correctAnswer" positions across 0, 1, 2, 3 throughout cloze, vocab-in-context, and reading questions.
+- Keep explanations crisp and kid-friendly so the entire output stays tight and fast.`;
 }
 
 export async function POST(req: Request) {
@@ -156,26 +256,30 @@ export async function POST(req: Request) {
         ? difficulty
         : null;
 
-    // 尝试从文本中提取标题
     const { title: extractedTitle, contentWithoutTitle } =
       extractTitleFromText(text);
 
-    // 计算文章正文的字数（不含标题）
     const wordCount = contentWithoutTitle
       .trim()
       .split(/\s+/)
       .filter(Boolean).length;
 
     if (wordCount < 50) {
-      return Response.json({ error: "Article too short (minimum 50 words)" }, { status: 400 });
+      return Response.json(
+        { error: "Article too short (minimum 50 words)" },
+        { status: 400 },
+      );
     }
 
-    // Use Gemini to analyze the article with bilingual content
-    const { output } = await generateText({
-      model: google("gemini-3.5-flash"),
-      output: Output.object({ schema: articleAnalysisSchema }),
-      prompt: `${getAnalysisPrompt(extractedTitle, targetDifficulty ?? null)}\n\n---\n\nARTICLE:\n${contentWithoutTitle}`,
-    });
+    const basePrompt = `${getAnalysisPrompt(extractedTitle, targetDifficulty)}\n\n---\n\nARTICLE:\n${contentWithoutTitle}`;
+
+    let output = (
+      await generateText({
+        model: google(GEMINI_MODEL),
+        output: Output.object({ schema: articleAnalysisSchema }),
+        prompt: basePrompt,
+      })
+    ).output;
 
     if (!output) {
       return Response.json(
@@ -184,28 +288,74 @@ export async function POST(req: Request) {
       );
     }
 
-    // 优先使用提取的标题，如果没有则使用AI生成的标题
+    let clozeCheck = normalizeAndValidateCloze(output.analysis.clozeTest);
+
+    // Retry once with explicit marker repair guidance if Gemini missed a {{n}} token
+    if (!clozeCheck.isValid) {
+      const retryPrompt = `${basePrompt}\n\nCRITICAL CORRECTION: In clozeTest.passage, every blank number listed in clozeTest.blanks (1..6) MUST appear EXACTLY ONCE using exact double-brace syntax {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}. Previous attempt missed or duplicated: ${clozeCheck.missingNumbers.join(", ")}.`;
+      const retryRes = await generateText({
+        model: google(GEMINI_MODEL),
+        output: Output.object({ schema: articleAnalysisSchema }),
+        prompt: retryPrompt,
+      });
+
+      if (retryRes.output) {
+        output = retryRes.output;
+        clozeCheck = normalizeAndValidateCloze(output.analysis.clozeTest);
+      }
+    }
+
+    if (!clozeCheck.isValid) {
+      // Graceful recovery if at least 4 blanks validly appear once in passage
+      const validBlanks = clozeCheck.cloze.blanks.filter(
+        (b) => clozeCheck.cloze.passage.split(`{{${b.number}}}`).length - 1 === 1,
+      );
+      if (validBlanks.length < 4) {
+        return Response.json(
+          {
+            error:
+              "AI returned an invalid cloze passage format. Please try again.",
+          },
+          { status: 500 },
+        );
+      }
+      clozeCheck.cloze = {
+        ...clozeCheck.cloze,
+        blanks: validBlanks,
+      };
+    }
+
     const finalTitle = extractedTitle || output.title;
 
-    // Return the analysis result for the client to handle
     return Response.json({
-      content: text, // 保留原始完整文本（包含标题）
+      content: text,
       title: finalTitle,
       difficulty: targetDifficulty ?? output.difficulty.level,
-      wordCount: wordCount,
-      analyzedData: output.analysis,
-      isPublic: isPublic,
+      wordCount,
+      analyzedData: {
+        schemaVersion: 2 as const,
+        ...output.analysis,
+        clozeTest: clozeCheck.cloze,
+      },
+      isPublic,
     });
   } catch (error) {
     console.error("Analysis error:", error);
     const message = error instanceof Error ? error.message : "";
     if (message.includes("timed out") || message.includes("deadline")) {
       return Response.json(
-        { error: "Analysis timed out — the article may be too long. Try a shorter excerpt." },
+        {
+          error:
+            "Analysis timed out — the article may be too long. Try a shorter excerpt.",
+        },
         { status: 504 },
       );
     }
-    if (message.includes("parse") || message.includes("schema") || message.includes("validation")) {
+    if (
+      message.includes("parse") ||
+      message.includes("schema") ||
+      message.includes("validation")
+    ) {
       return Response.json(
         { error: "AI returned an unexpected response format. Please try again." },
         { status: 500 },
@@ -217,4 +367,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

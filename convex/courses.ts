@@ -1,7 +1,11 @@
 import { query, mutation, type MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { auth } from "./auth";
-import { difficultyValidator } from "./schema";
+import {
+  courseAnalysisValidator,
+  difficultyValidator,
+  TOTAL_MODULES,
+} from "./schema";
 import type { Doc, Id } from "./_generated/dataModel";
 import { AI_COURSE_CREDIT_COST, SIGNUP_BONUS_CREDITS } from "./creditConfig";
 import {
@@ -9,62 +13,6 @@ import {
   canStudyCourse,
   isCourseEnrolled,
 } from "./_lib/permissions";
-
-// Validators (matching schema)
-const bilingualObjectiveValidator = v.object({
-  en: v.string(),
-  zh: v.string(),
-});
-
-const languagePointValidator = v.object({
-  point: v.string(),
-  explanation: v.string(),
-  explanationZH: v.string(),
-  example: v.string(),
-});
-
-const paragraphValidator = v.object({
-  index: v.number(),
-  text: v.string(),
-  summary: v.string(),
-  summaryZH: v.string(),
-  languagePoints: v.array(languagePointValidator),
-});
-
-const vocabularyValidator = v.object({
-  word: v.string(),
-  pronunciation: v.string(),
-  definition: v.string(),
-  definitionCN: v.optional(v.string()),
-  originalSentence: v.string(),
-  category: v.union(
-    v.literal("essential"),
-    v.literal("transferable"),
-    v.literal("extended"),
-  ),
-});
-
-const quizQuestionValidator = v.object({
-  id: v.string(),
-  type: v.union(
-    v.literal("main-idea"),
-    v.literal("detail"),
-    v.literal("vocabulary"),
-  ),
-  question: v.string(),
-  options: v.array(v.string()),
-  correctAnswer: v.number(),
-  sourceReference: v.string(),
-});
-
-const courseAnalysisValidator = v.object({
-  learningObjectives: v.array(bilingualObjectiveValidator),
-  paragraphs: v.array(paragraphValidator),
-  vocabulary: v.array(vocabularyValidator),
-  quizQuestions: v.array(quizQuestionValidator),
-  dolphinSummary: v.optional(v.string()),
-  dolphinSummaryEN: v.optional(v.string()),
-});
 
 function toCourseCardData(course: Doc<"courses">) {
   return {
@@ -75,6 +23,9 @@ function toCourseCardData(course: Doc<"courses">) {
     wordCount: course.wordCount,
     isPublic: course.isPublic,
     authorId: course.authorId,
+    schemaVersion: course.analyzedData?.schemaVersion ?? 1,
+    vocabCount: course.analyzedData?.vocabulary?.length ?? 0,
+    clozeBlankCount: course.analyzedData?.clozeTest?.blanks?.length ?? 0,
   };
 }
 
@@ -121,7 +72,7 @@ export const list = query({
         const progress = await ctx.db
           .query("progress")
           .withIndex("by_userId_courseId", (q) =>
-            q.eq("userId", userId.toString()).eq("courseId", course._id)
+            q.eq("userId", userId.toString()).eq("courseId", course._id),
           )
           .first();
         return { ...course, progress };
@@ -158,13 +109,11 @@ export const create = mutation({
     isPublic: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    // Get current user
     const userId = await auth.getUserId(ctx);
     if (!userId) {
       throw new Error("Must be logged in to create a course");
     }
 
-    // Check if user is admin (only admins can create public courses)
     const user = await ctx.db.get(userId);
     const isAdmin = user?.role === "admin";
     const isPublic = isAdmin && args.isPublic === true ? true : false;
@@ -181,7 +130,6 @@ export const create = mutation({
       balanceAfterCharge = currentBalance - AI_COURSE_CREDIT_COST;
     }
 
-    // Create the course
     const courseId = await ctx.db.insert("courses", {
       title: args.title,
       content: args.content,
@@ -192,8 +140,6 @@ export const create = mutation({
       authorId: userId.toString(),
     });
 
-    // Auto-add to userCourses ONLY if it's a private course
-    // If it's public, the creator (admin) can join it manually from the public list if they want to study it
     if (!isPublic) {
       await ctx.db.insert("userCourses", {
         userId: userId.toString(),
@@ -223,6 +169,7 @@ export const updateAnalysis = mutation({
   args: {
     id: v.id("courses"),
     analyzedData: courseAnalysisValidator,
+    resetProgress: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const userId = await auth.getUserId(ctx);
@@ -239,6 +186,51 @@ export const updateAnalysis = mutation({
     }
 
     await ctx.db.patch(args.id, { analyzedData: args.analyzedData });
+
+    // When upgrading to V2, keep all existing progress rows valid for the 5-module flow
+    if (args.analyzedData.schemaVersion === 2) {
+      const progressRecords = await ctx.db
+        .query("progress")
+        .withIndex("by_courseId", (q) => q.eq("courseId", args.id))
+        .collect();
+
+      for (const p of progressRecords) {
+        if (args.resetProgress === true) {
+          await ctx.db.patch(p._id, {
+            currentModule: 1,
+            completedModules: [],
+            moduleCompletions: [],
+            lastStudiedAt: undefined,
+            quizResults: [],
+            clozeResults: [],
+            vocabContextResults: [],
+            vocabStates: [],
+            vocabularyClicks: [],
+          });
+          continue;
+        }
+
+        const clampedCompleted = Array.from(
+          new Set(
+            p.completedModules.filter((m) => m >= 1 && m <= TOTAL_MODULES),
+          ),
+        );
+        const clampedCurrent = Math.min(
+          Math.max(p.currentModule, 1),
+          TOTAL_MODULES,
+        );
+
+        if (
+          clampedCurrent !== p.currentModule ||
+          clampedCompleted.length !== p.completedModules.length
+        ) {
+          await ctx.db.patch(p._id, {
+            currentModule: clampedCurrent,
+            completedModules: clampedCompleted,
+          });
+        }
+      }
+    }
   },
 });
 
@@ -259,12 +251,11 @@ export const remove = mutation({
     const isAdmin = user?.role === "admin";
     const isAuthor = course.authorId === userId.toString();
 
-    // Permission check:
-    // - Public courses: only admin AND author can delete
-    // - Private courses: only the author can delete
     if (course.isPublic) {
       if (!isAdmin || !isAuthor) {
-        throw new Error("Only admin who created this public course can delete it");
+        throw new Error(
+          "Only admin who created this public course can delete it",
+        );
       }
     } else {
       if (!isAuthor) {
@@ -272,7 +263,6 @@ export const remove = mutation({
       }
     }
 
-    // Delete associated userCourses
     const userCourses = await ctx.db
       .query("userCourses")
       .filter((q) => q.eq(q.field("courseId"), args.id))
@@ -282,7 +272,6 @@ export const remove = mutation({
       await ctx.db.delete(uc._id);
     }
 
-    // Delete associated progress
     const progress = await ctx.db
       .query("progress")
       .withIndex("by_courseId", (q) => q.eq("courseId", args.id))
@@ -292,7 +281,6 @@ export const remove = mutation({
       await ctx.db.delete(p._id);
     }
 
-    // Delete the course
     await ctx.db.delete(args.id);
   },
 });
@@ -303,10 +291,7 @@ export const remove = mutation({
 export const listPublic = query({
   args: {},
   handler: async (ctx) => {
-    const courses = await ctx.db
-      .query("courses")
-      .order("desc")
-      .collect();
+    const courses = await ctx.db.query("courses").order("desc").collect();
 
     return courses
       .filter((course) => course.isPublic === true)
@@ -315,7 +300,7 @@ export const listPublic = query({
 });
 
 /**
- * Get all vocabulary from user's enrolled courses
+ * Get all vocabulary from user's enrolled courses (including V2 mastery states)
  */
 export const getMyVocabulary = query({
   args: {},
@@ -336,7 +321,7 @@ export const getMyVocabulary = query({
         const progress = await ctx.db
           .query("progress")
           .withIndex("by_userId_courseId", (q) =>
-            q.eq("userId", userId.toString()).eq("courseId", uc.courseId)
+            q.eq("userId", userId.toString()).eq("courseId", uc.courseId),
           )
           .first();
 
@@ -344,10 +329,12 @@ export const getMyVocabulary = query({
           courseId: course._id,
           courseTitle: course.title,
           difficulty: course.difficulty,
+          schemaVersion: course.analyzedData.schemaVersion ?? 1,
           vocabulary: course.analyzedData.vocabulary,
           vocabularyClicks: progress?.vocabularyClicks ?? [],
+          vocabStates: progress?.vocabStates ?? [],
         };
-      })
+      }),
     );
 
     return results.filter((r) => r !== null);
@@ -366,10 +353,7 @@ export const listPublicWithStats = query({
     const user = await ctx.db.get(userId);
     if (user?.role !== "admin") return [];
 
-    const courses = await ctx.db
-      .query("courses")
-      .order("desc")
-      .collect();
+    const courses = await ctx.db.query("courses").order("desc").collect();
 
     const publicCourses = courses.filter((c) => c.isPublic === true);
 
@@ -383,10 +367,14 @@ export const listPublicWithStats = query({
         return {
           _id: course._id,
           title: course.title,
+          content: course.content,
           difficulty: course.difficulty,
           wordCount: course.wordCount,
           _creationTime: course._creationTime,
           enrollmentCount: enrollments.length,
+          schemaVersion: course.analyzedData?.schemaVersion ?? 1,
+          vocabCount: course.analyzedData?.vocabulary?.length ?? 0,
+          clozeBlankCount: course.analyzedData?.clozeTest?.blanks?.length ?? 0,
         };
       }),
     );
@@ -414,7 +402,8 @@ export const updateMeta = mutation({
     const course = await ctx.db.get(args.id);
     if (!course) throw new Error("Course not found");
     if (!course.isPublic) throw new Error("Can only edit public courses");
-    if (course.authorId !== userId.toString()) throw new Error("Only author can edit");
+    if (course.authorId !== userId.toString())
+      throw new Error("Only author can edit");
 
     const updates: Record<string, string> = {};
     if (args.title !== undefined) updates.title = args.title;
@@ -425,7 +414,6 @@ export const updateMeta = mutation({
     }
   },
 });
-
 
 /**
  * Get course preview (for non-enrolled users)
@@ -440,7 +428,6 @@ export const getPreview = query({
     const canPreview = await canPreviewCourse(ctx, course, userId);
     if (!canPreview) return null;
 
-    // Return limited info for preview
     return {
       _id: course._id,
       title: course.title,
@@ -448,8 +435,23 @@ export const getPreview = query({
       wordCount: course.wordCount,
       isPublic: course.isPublic,
       authorId: course.authorId,
-      contentPreview: course.content.slice(0, 300) + (course.content.length > 300 ? "..." : ""),
+      schemaVersion: course.analyzedData?.schemaVersion ?? 1,
+      contentPreview:
+        course.content.slice(0, 300) +
+        (course.content.length > 300 ? "..." : ""),
       learningObjectives: course.analyzedData?.learningObjectives ?? [],
+      vocabCount: course.analyzedData?.vocabulary?.length ?? 0,
+      vocabPreview: (course.analyzedData?.vocabulary ?? [])
+        .slice(0, 8)
+        .map((item) => ({
+          word: item.word,
+          definitionCN: item.definitionCN,
+          cefrLevel: item.cefrLevel,
+          category: item.category,
+        })),
+      clozeBlankCount: course.analyzedData?.clozeTest?.blanks?.length ?? 0,
+      vocabInContextCount: course.analyzedData?.vocabInContext?.length ?? 0,
+      readingQuizCount: course.analyzedData?.quizQuestions?.length ?? 0,
     };
   },
 });

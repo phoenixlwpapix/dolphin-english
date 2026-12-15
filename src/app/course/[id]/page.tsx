@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
@@ -15,23 +15,34 @@ import {
   RotateCwIcon,
   TrashIcon,
   CircleMinusIcon,
+  SparklesIcon,
+  RefreshCwIcon,
+  CheckCircleIcon,
+  AlertTriangleIcon,
+  XIcon,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import {
+  TOTAL_MODULES,
   MODULE_TIMES,
   DIFFICULTY_CONFIG,
 } from "@/lib/constants";
 import {
-  LearningObjectives,
-  FullListening,
-  ParagraphAnalysis,
-  VocabularyLearning,
-  ComprehensionQuiz,
-  ContentReproduction,
+  isV2Analysis,
+  type ClozeResult,
+  type VocabContextResult,
+  type VocabMasteryStatus,
+} from "@/lib/schemas";
+import {
+  VocabWarmup,
+  GuidedReading,
+  PetVocabCloze,
+  PetReadingQuiz,
+  VocabRecallReview,
 } from "@/components/modules";
 
-// Module components
+type ConfirmModalType = "restart" | "delete" | "remove" | "upgrade";
 
 export default function CoursePage() {
   const params = useParams();
@@ -41,44 +52,102 @@ export default function CoursePage() {
 
   const [confirmState, setConfirmState] = useState<{
     isOpen: boolean;
-    type: "restart" | "delete" | "remove" | null;
+    type: ConfirmModalType | null;
   }>({ isOpen: false, type: null });
 
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const [upgradeNotice, setUpgradeNotice] = useState<{
+    kind: "success" | "error";
+    message: string;
+  } | null>(null);
 
   const course = useQuery(api.courses.get, { id: courseId });
   const progress = useQuery(api.progress.get, { courseId });
+  const currentUser = useQuery(api.users.getCurrentUser);
 
   const completeModuleMutation = useMutation(api.progress.completeModule);
   const resetProgressMutation = useMutation(api.progress.reset);
   const updateCurrentModuleMutation = useMutation(
     api.progress.updateCurrentModule,
   );
+  const createProgressMutation = useMutation(api.progress.create);
+  const updateVocabStateMutation = useMutation(api.progress.updateVocabState);
+  const recordVocabularyClickMutation = useMutation(
+    api.progress.recordVocabularyClick,
+  );
+  const saveClozeResultsMutation = useMutation(api.progress.saveClozeResults);
+  const saveVocabContextResultsMutation = useMutation(
+    api.progress.saveVocabContextResults,
+  );
+  const saveQuizResultsMutation = useMutation(api.progress.saveQuizResults);
+  const updateAnalysisMutation = useMutation(api.courses.updateAnalysis);
   const deleteCourseMutation = useMutation(api.courses.remove);
   const removeCourseMutation = useMutation(api.userCourses.removeCourse);
-  const createProgressMutation = useMutation(api.progress.create);
 
-  // Auto-create progress record if none exists (handles legacy records without userId)
+  // Auto-create progress record if none exists
   useEffect(() => {
-    if (course !== undefined && progress === null) {
+    if (course !== undefined && course !== null && progress === null) {
       createProgressMutation({ courseId });
     }
   }, [course, progress, courseId, createProgressMutation]);
 
   const moduleNames = [
-    t.modules.objectives,
-    t.modules.listening,
-    t.modules.analysis,
-    t.modules.vocabulary,
-    t.modules.quiz,
-    t.modules.reproduction,
+    t.modules.warmup,
+    t.modules.reading,
+    t.modules.cloze,
+    t.modules.comprehension,
+    t.modules.recall,
   ];
 
   const isLoading = course === undefined || progress === undefined;
 
-  async function handleModuleComplete(moduleNumber: number) {
-    await completeModuleMutation({ courseId, moduleNumber });
-  }
+  const handleModuleComplete = useCallback(
+    async (moduleNumber: number) => {
+      await completeModuleMutation({ courseId, moduleNumber });
+    },
+    [completeModuleMutation, courseId],
+  );
+
+  const handleUpdateVocabState = useCallback(
+    async (word: string, status: VocabMasteryStatus) => {
+      await updateVocabStateMutation({ courseId, word, status });
+    },
+    [updateVocabStateMutation, courseId],
+  );
+
+  const handleVocabClick = useCallback(
+    async (word: string) => {
+      await recordVocabularyClickMutation({ courseId, word });
+    },
+    [recordVocabularyClickMutation, courseId],
+  );
+
+  const handleSaveClozeResults = useCallback(
+    async (results: ClozeResult[]) => {
+      await saveClozeResultsMutation({ courseId, results });
+    },
+    [saveClozeResultsMutation, courseId],
+  );
+
+  const handleSaveVocabContextResults = useCallback(
+    async (results: VocabContextResult[]) => {
+      await saveVocabContextResultsMutation({ courseId, results });
+    },
+    [saveVocabContextResultsMutation, courseId],
+  );
+
+  const handleSaveQuizResults = useCallback(
+    async (
+      results: Array<{
+        questionId: string;
+        selectedAnswer: number;
+        isCorrect: boolean;
+      }>,
+    ) => {
+      await saveQuizResultsMutation({ courseId, results });
+    },
+    [saveQuizResultsMutation, courseId],
+  );
 
   function handleRestart() {
     setConfirmState({ isOpen: true, type: "restart" });
@@ -90,6 +159,11 @@ export default function CoursePage() {
 
   function handleRemove() {
     setConfirmState({ isOpen: true, type: "remove" });
+  }
+
+  function handleRequestUpgrade() {
+    setUpgradeNotice(null);
+    setConfirmState({ isOpen: true, type: "upgrade" });
   }
 
   async function handleConfirm() {
@@ -106,9 +180,47 @@ export default function CoursePage() {
       } else if (confirmState.type === "remove") {
         await removeCourseMutation({ courseId });
         router.push("/");
+      } else if (confirmState.type === "upgrade" && course) {
+        setUpgradeNotice(null);
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: course.content,
+            difficulty: course.difficulty,
+            isPublic: course.isPublic,
+          }),
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result?.analyzedData) {
+          throw new Error(result?.error || t.upgrade.upgradeError);
+        }
+
+        await updateAnalysisMutation({
+          id: course._id,
+          analyzedData: result.analyzedData,
+          resetProgress: true,
+        });
+
+        setConfirmState({ isOpen: false, type: null });
+        setUpgradeNotice({
+          kind: "success",
+          message: t.upgrade.upgradeSuccess,
+        });
       }
     } catch (error) {
       console.error("Action failed:", error);
+      if (confirmState.type === "upgrade") {
+        setConfirmState({ isOpen: false, type: null });
+        setUpgradeNotice({
+          kind: "error",
+          message:
+            error instanceof Error && error.message
+              ? error.message
+              : t.upgrade.upgradeError,
+        });
+      }
     } finally {
       setIsActionLoading(false);
     }
@@ -116,14 +228,14 @@ export default function CoursePage() {
 
   function handleModuleClick(moduleNumber: number) {
     if (progress) {
-      // Calculate the highest module the user can access
-      // Users can access all completed modules plus the next one (maxCompleted + 1)
-      const maxCompleted = progress.completedModules.length > 0
-        ? Math.max(...progress.completedModules)
-        : 0;
-      const maxReachedModule = maxCompleted + 1;
+      const validCompleted = progress.completedModules.filter(
+        (m) => m >= 1 && m <= TOTAL_MODULES,
+      );
+      const maxCompleted =
+        validCompleted.length > 0 ? Math.max(...validCompleted) : 0;
+      const maxReachedModule = Math.min(TOTAL_MODULES, maxCompleted + 1);
 
-      if (moduleNumber <= maxReachedModule) {
+      if (moduleNumber >= 1 && moduleNumber <= maxReachedModule) {
         updateCurrentModuleMutation({ courseId, moduleNumber });
       }
     }
@@ -156,10 +268,47 @@ export default function CoursePage() {
     );
   }
 
-  const currentModule = progress?.currentModule ?? 1;
+  const currentModule = Math.min(
+    Math.max(progress?.currentModule ?? 1, 1),
+    TOTAL_MODULES,
+  );
+  const completedModules = progress?.completedModules ?? [];
+  const vocabStates = progress?.vocabStates ?? [];
+  const vocabularyClicks = progress?.vocabularyClicks ?? [];
   const hasProgress =
-    (progress?.currentModule ?? 1) > 1 ||
-    (progress?.completedModules.length ?? 0) > 0;
+    (progress?.currentModule ?? 1) > 1 || completedModules.length > 0;
+
+  const isV2 = isV2Analysis(course.analyzedData);
+  const canUpgrade = Boolean(
+    currentUser &&
+      (currentUser.role === "admin" ||
+        course.authorId === currentUser._id.toString()),
+  );
+
+  const confirmTitle =
+    confirmState.type === "restart"
+      ? t.common.restart
+      : confirmState.type === "remove"
+        ? t.common.removeCourse
+        : confirmState.type === "upgrade"
+          ? t.upgrade.confirmTitle
+          : t.common.delete;
+
+  const confirmDescription =
+    confirmState.type === "restart"
+      ? t.common.restartConfirm
+      : confirmState.type === "remove"
+        ? t.common.removeConfirm
+        : confirmState.type === "upgrade"
+          ? t.upgrade.confirmDesc
+          : t.common.deleteConfirm;
+
+  const confirmButtonText =
+    confirmState.type === "upgrade"
+      ? isActionLoading
+        ? t.upgrade.upgrading
+        : t.upgrade.upgradeButton
+      : t.common.confirm;
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -185,11 +334,26 @@ export default function CoursePage() {
                   <h1 className="text-xl font-bold text-foreground mb-3 leading-tight">
                     {course.title}
                   </h1>
-                  <div className="flex flex-wrap gap-2 text-xs text-muted-foreground mb-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-4">
                     <span
-                      className={`px-2 py-0.5 rounded-full ${(DIFFICULTY_CONFIG[course.difficulty as keyof typeof DIFFICULTY_CONFIG] ?? DIFFICULTY_CONFIG.B1).color}`}
+                      className={`px-2 py-0.5 rounded-full font-semibold ${
+                        (
+                          DIFFICULTY_CONFIG[
+                            course.difficulty as keyof typeof DIFFICULTY_CONFIG
+                          ] ?? DIFFICULTY_CONFIG.B1
+                        ).color
+                      }`}
                     >
                       {course.difficulty}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-semibold ${
+                        isV2
+                          ? "bg-success/15 text-success"
+                          : "bg-warning/15 text-warning"
+                      }`}
+                    >
+                      {isV2 ? t.upgrade.badgeV2 : t.upgrade.badgeV1}
                     </span>
                     <span className="flex items-center">
                       <ClockIcon className="w-3 h-3 mr-1" />
@@ -208,7 +372,8 @@ export default function CoursePage() {
                   </h3>
                   <ModuleSteps
                     currentModule={currentModule}
-                    completedModules={progress?.completedModules ?? []}
+                    completedModules={completedModules}
+                    totalModules={TOTAL_MODULES}
                     moduleNames={moduleNames}
                     moduleTimes={MODULE_TIMES}
                     onModuleClick={handleModuleClick}
@@ -289,7 +454,8 @@ export default function CoursePage() {
               <Card padding="md" className="mb-6">
                 <ModuleSteps
                   currentModule={currentModule}
-                  completedModules={progress?.completedModules ?? []}
+                  completedModules={completedModules}
+                  totalModules={TOTAL_MODULES}
                   moduleNames={moduleNames}
                   onModuleClick={handleModuleClick}
                   orientation="horizontal"
@@ -297,53 +463,121 @@ export default function CoursePage() {
               </Card>
             </div>
 
-            {/* Active Module Content */}
+            {/* Upgrade Status Notice */}
+            {upgradeNotice && (
+              <div
+                className={`mb-5 rounded-xl border p-4 flex items-center justify-between gap-3 ${
+                  upgradeNotice.kind === "success"
+                    ? "bg-success/10 border-success/35 text-success"
+                    : "bg-error/10 border-error/35 text-error"
+                }`}
+              >
+                <div className="flex items-center gap-2.5 text-sm font-medium">
+                  {upgradeNotice.kind === "success" ? (
+                    <CheckCircleIcon className="w-5 h-5 shrink-0" />
+                  ) : (
+                    <AlertTriangleIcon className="w-5 h-5 shrink-0" />
+                  )}
+                  <span>{upgradeNotice.message}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUpgradeNotice(null)}
+                  className="p-1 rounded-lg hover:bg-muted/60 transition-colors cursor-pointer"
+                  aria-label={t.reading.closePopover}
+                >
+                  <XIcon className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* Legacy V1 Upgrade Banner (for author or admin) */}
+            {!isV2 && canUpgrade && (
+              <div className="mb-6 rounded-xl bg-card border border-warning/45 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-warning/15 flex items-center justify-center shrink-0">
+                    <SparklesIcon className="w-5 h-5 text-warning" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning">
+                        {t.upgrade.badgeV1}
+                      </span>
+                      <h3 className="text-sm sm:text-base font-bold text-foreground">
+                        {t.upgrade.bannerTitle}
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      {t.upgrade.bannerDesc}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={handleRequestUpgrade}
+                  className="shrink-0"
+                >
+                  <RefreshCwIcon className="w-4 h-4" />
+                  {t.upgrade.upgradeButton}
+                </Button>
+              </div>
+            )}
+
+            {/* Active Module Content (5-Module PET Vocab Mastery Flow) */}
             <div className="w-full">
               {currentModule === 1 && (
-                <LearningObjectives
+                <VocabWarmup
                   objectives={course.analyzedData.learningObjectives}
+                  vocabulary={course.analyzedData.vocabulary}
+                  vocabStates={vocabStates}
+                  onUpdateVocabState={handleUpdateVocabState}
                   onComplete={() => handleModuleComplete(1)}
                 />
               )}
               {currentModule === 2 && (
-                <FullListening
+                <GuidedReading
                   content={course.content}
                   vocabulary={course.analyzedData.vocabulary}
+                  vocabStates={vocabStates}
+                  vocabularyClicks={vocabularyClicks}
+                  onVocabClick={handleVocabClick}
+                  onUpdateVocabState={handleUpdateVocabState}
                   onComplete={() => handleModuleComplete(2)}
                 />
               )}
               {currentModule === 3 && (
-                <ParagraphAnalysis
-                  paragraphs={course.analyzedData.paragraphs}
+                <PetVocabCloze
+                  analyzedData={course.analyzedData}
                   articleContent={course.content}
+                  canUpgrade={canUpgrade}
+                  onRequestUpgrade={handleRequestUpgrade}
+                  onSaveClozeResults={handleSaveClozeResults}
+                  onSaveVocabContextResults={handleSaveVocabContextResults}
                   onComplete={() => handleModuleComplete(3)}
                 />
               )}
               {currentModule === 4 && (
-                <VocabularyLearning
-                  vocabulary={course.analyzedData.vocabulary}
-                  courseId={courseId}
+                <PetReadingQuiz
+                  questions={course.analyzedData.quizQuestions}
                   articleContent={course.content}
+                  onSaveQuizResults={handleSaveQuizResults}
                   onComplete={() => handleModuleComplete(4)}
                 />
               )}
               {currentModule === 5 && (
-                <ComprehensionQuiz
-                  questions={course.analyzedData.quizQuestions}
-                  courseId={courseId}
-                  articleContent={course.content}
-                  onComplete={() => handleModuleComplete(5)}
-                />
-              )}
-              {currentModule === 6 && (
-                <ContentReproduction
-                  paragraphs={course.analyzedData.paragraphs}
+                <VocabRecallReview
                   vocabulary={course.analyzedData.vocabulary}
-                  articleContent={course.content}
+                  vocabStates={vocabStates}
+                  retellPrompts={course.analyzedData.retellPrompts}
                   dolphinSummary={course.analyzedData.dolphinSummary}
                   dolphinSummaryEN={course.analyzedData.dolphinSummaryEN}
-                  onComplete={() => handleModuleComplete(6)}
-                  onFinish={() => router.push("/")}
+                  articleContent={course.content}
+                  clozeResults={progress?.clozeResults}
+                  quizResults={progress?.quizResults}
+                  onUpdateVocabState={handleUpdateVocabState}
+                  onComplete={() => handleModuleComplete(5)}
+                  onPracticeShaky={() => router.push("/?tab=vocab")}
+                  onBackToHome={() => router.push("/")}
                 />
               )}
             </div>
@@ -353,25 +587,19 @@ export default function CoursePage() {
 
       <ConfirmModal
         isOpen={confirmState.isOpen}
-        onClose={() => setConfirmState({ ...confirmState, isOpen: false })}
+        onClose={() =>
+          !isActionLoading && setConfirmState({ isOpen: false, type: null })
+        }
         onConfirm={handleConfirm}
-        title={
-          confirmState.type === "restart"
-            ? t.common.restart
-            : confirmState.type === "remove"
-              ? t.common.removeCourse
-              : t.common.delete
-        }
-        description={
-          confirmState.type === "restart"
-            ? t.common.restartConfirm
-            : confirmState.type === "remove"
-              ? t.common.removeConfirm
-              : t.common.deleteConfirm
-        }
-        confirmText={t.common.confirm}
+        title={confirmTitle}
+        description={confirmDescription}
+        confirmText={confirmButtonText}
         cancelText={t.common.cancel}
-        variant={confirmState.type === "delete" || confirmState.type === "remove" ? "destructive" : "default"}
+        variant={
+          confirmState.type === "delete" || confirmState.type === "remove"
+            ? "destructive"
+            : "default"
+        }
         isLoading={isActionLoading}
       />
     </div>

@@ -16,7 +16,8 @@ import {
 import { RouteIcon, BookOpenIcon, EditIcon, LogOutIcon } from "@/components/ui/Icons";
 import { useI18n } from "@/lib/i18n";
 import type { Id } from "../../../../convex/_generated/dataModel";
-import { DIFFICULTY_CONFIG, TOTAL_MODULES } from "@/lib/constants";
+import { DIFFICULTY_CONFIG } from "@/lib/constants";
+import { getProgressPercentage, isCourseCompleted } from "@/lib/progressService";
 import { CreatePathModal } from "@/components/paths";
 import type { EditPathData } from "@/components/paths/CreatePathModal";
 
@@ -107,7 +108,7 @@ export default function PathDetailPage() {
 
     // Find the first incomplete course index
     const currentCourseIndex = pathData.courses.findIndex(
-        (c) => !c.progress || c.progress.completedModules?.length !== TOTAL_MODULES
+        (c) => !isCourseCompleted(c.progress?.completedModules)
     );
 
     return (
@@ -222,9 +223,8 @@ export default function PathDetailPage() {
                             {/* Dynamic timeline list */}
                             <div className="space-y-6">
                                 {pathData.courses.map((course, index) => {
-                                    const completedModules = course.progress?.completedModules?.length ?? 0;
-                                    const courseProgress = Math.round((completedModules / TOTAL_MODULES) * 100);
-                                    const isCompleted = completedModules === TOTAL_MODULES;
+                                    const courseProgress = getProgressPercentage(course.progress?.completedModules);
+                                    const isCompleted = isCourseCompleted(course.progress?.completedModules);
                                     const isCurrent = index === currentCourseIndex;
                                     const cDiffKey = course.difficulty as keyof typeof DIFFICULTY_CONFIG;
                                     const cDiffConfig = DIFFICULTY_CONFIG[cDiffKey];

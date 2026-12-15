@@ -21,7 +21,8 @@ export const en: Translations = {
     restartConfirm:
       "Are you sure you want to restart? This will lose all current progress.",
     deleteConfirm: "Are you sure you want to delete this course?",
-    removeConfirm: "Are you sure you want to remove this course? Your progress will be cleared.",
+    removeConfirm:
+      "Are you sure you want to remove this course? Your progress will be cleared.",
     public: "Public",
   },
 
@@ -48,7 +49,8 @@ export const en: Translations = {
     clearFilters: "Clear filters",
     accountSettings: "Manage your account preferences",
     loadingCourses: "Loading courses...",
-    tryAdjusting: "Try adjusting your search or filters to find what you're looking for.",
+    tryAdjusting:
+      "Try adjusting your search or filters to find what you're looking for.",
     completedCourses: "Completed",
     myPaths: "My Paths",
     standaloneCourses: "Standalone Courses",
@@ -62,7 +64,7 @@ export const en: Translations = {
     textPlaceholder:
       "Paste your English article here (350-600 words recommended)...",
     imageDropzone: "Drop image here or click to select",
-    analyzing: "Analyzing article...",
+    analyzing: "Generating PET vocab course...",
     wordCount: "Word count",
     recommended: "Recommended: 350-600 words",
     tooShort: "Article too short, at least 350 words recommended",
@@ -74,8 +76,10 @@ export const en: Translations = {
     clickOrDrop: "Click to upload or drag and drop",
     difficultyLabel: "Difficulty",
     difficultyAuto: "Auto Detect",
-    aiCourseCost: "This AI course generation costs {cost} credits. Current balance: {balance}.",
-    insufficientCredits: "Not enough credits: generating a course needs {cost} credits. Current balance: {balance}.",
+    aiCourseCost:
+      "This AI course generation costs {cost} credits. Current balance: {balance}.",
+    insufficientCredits:
+      "Not enough credits: generating a course needs {cost} credits. Current balance: {balance}.",
     adminCreditsFree: "Admins can generate courses without spending credits.",
   },
 
@@ -91,13 +95,27 @@ export const en: Translations = {
     pleaseSignIn: "Please sign in to join this course",
     viewArticle: "View Article",
     articleReference: "Article Reference",
-    highlightedText: "Highlighted text shows where this word appears in the article",
+    highlightedText:
+      "Highlighted text shows where this word or evidence appears in the article",
     courseProgress: "Course Progress",
     words: "words",
+    whatYouWillMaster: "PET Vocabulary & Practice Overview",
+    coreVocabCount: "{count} Core Words",
+    clozeBlanksCount: "{count} Cloze Blanks",
+    readingQuestionsCount: "{count} PET Questions",
+    vocabPreviewTitle: "Target Vocabulary Preview",
+    moreWords: "+ {count} more",
+    petReadyTag: "PET Vocab Edition",
   },
 
   // Module Names
   modules: {
+    warmup: "Core Vocab Warmup",
+    reading: "Guided Reading & Audio",
+    cloze: "PET Cloze & Context Vocab",
+    comprehension: "PET Reading Comprehension",
+    recall: "Active Vocab Recall & Retell",
+    // Legacy keys kept for backward compatibility
     objectives: "Learning Objectives",
     listening: "Full Listening",
     analysis: "Paragraph Analysis",
@@ -106,13 +124,171 @@ export const en: Translations = {
     reproduction: "Content Reproduction",
   },
 
-  // Module 1: Objectives
+  // Module 1: Core Vocab Warmup
+  warmup: {
+    title: "Core Vocab Warmup",
+    subtitle:
+      "Preview key PET words and collocations before reading so the text feels effortless",
+    goalsTitle: "Lesson Goals",
+    coreWords: "Core PET Words",
+    usefulWords: "Useful Transfer Words",
+    extendedWords: "Extended Words",
+    collocations: "Collocations",
+    memoryTip: "Memory Hook",
+    synonyms: "Synonyms",
+    exampleSentence: "In the Article",
+    knowIt: "I Know This",
+    markShaky: "Shaky",
+    markedShaky: "Marked Shaky",
+    progressLabel: "{reviewed} / {total} words previewed",
+    shakyCount: "{count} shaky",
+    startReading: "Start Guided Reading",
+    filterAll: "All",
+    filterShaky: "Shaky",
+    tapHint:
+      "Tap any word to hear it, see collocations & memory hooks, and flag words you tend to forget",
+  },
+
+  // Module 2: Guided Reading & Audio
+  reading: {
+    title: "Guided Reading & Audio",
+    subtitle:
+      "Read along with audio and tap any highlighted word for instant pronunciation, meaning & collocations",
+    playAll: "Play Audio",
+    pause: "Pause",
+    resume: "Resume",
+    stop: "Stop",
+    speed: "Speed",
+    slow: "Slow",
+    normal: "Normal",
+    fast: "Fast",
+    highlightOn: "Highlights: ON",
+    highlightOff: "Highlights: OFF",
+    toggleHighlights: "Toggle core word highlights",
+    tapWordHint:
+      "Tap any highlighted word to hear pronunciation, check collocations & mark shaky words",
+    encounteredCount: "{count} / {total} words explored",
+    shakyBadge: "Shaky",
+    masteredBadge: "Mastered",
+    markAsShaky: "Mark as Shaky",
+    unmarkShaky: "Got It (Unmark)",
+    collocations: "Collocations",
+    memoryTip: "Memory Hook",
+    closePopover: "Close",
+    proceedToCloze: "Continue to PET Cloze & Context",
+  },
+
+  // Module 3: PET Cloze & Context Vocab
+  cloze: {
+    title: "PET Cloze & Context Vocab",
+    subtitle:
+      "Cambridge PET Part 5 Cloze and Word-in-Context drills to lock vocabulary into real sentences",
+    partATab: "Part A · PET Cloze",
+    partBTab: "Part B · Word in Context",
+    selectBlankHint:
+      "Click a numbered blank in the passage, then pick the best PET option below",
+    blankLabel: "Blank {num}",
+    filledProgress: "{filled} / {total} filled",
+    checkAll: "Check All Answers",
+    retryMissed: "Retry Missed Blanks ({count})",
+    continueToPartB: "Continue to Part B: Word in Context",
+    scoreSummary: "Cloze Score: {score} / {total}",
+    allBlanksCorrect: "Awesome! All cloze blanks are correct!",
+    coachingTitle: "PET Coaching Note",
+    whyCorrect: "Why this fits",
+    distractorNote: "Distractor notes",
+    collocationCue: "Collocation / Context Clue",
+    targetWord: "Target Word",
+    autoFlaggedShaky:
+      "Missed words were automatically marked Shaky for focused review in Module 5",
+    skills: {
+      collocation: "Collocation",
+      meaning: "Context Meaning",
+      phrasalVerb: "Phrasal Verb",
+      grammarLink: "Grammar Link",
+    },
+    styles: {
+      synonym: "Synonym Match",
+      definition: "Contextual Meaning",
+      usageMatch: "Usage Match",
+    },
+    contextTitle: "Word in Context",
+    contextHint:
+      "Read the sentence from the article and pick the closest meaning or replacement for the highlighted word",
+    sentenceFromArticle: "Sentence from Article",
+    retryWrongContext: "Retry Wrong Questions ({count})",
+    partBComplete: "Word-in-Context Drill Complete!",
+    proceedToReadingQuiz: "Continue to PET Reading Quiz",
+    legacyTitle: "Legacy Course Format (No PET Cloze Yet)",
+    legacyDesc:
+      "Upgrade for free to PET Vocab V2 to unlock interactive Cloze tests and Word-in-Context drills.",
+    skipForNow: "Skip for Now",
+  },
+
+  // Module 5: Active Vocab Recall & Retell
+  recall: {
+    title: "Active Vocab Recall & Retell",
+    subtitle:
+      "Conquer shaky words first, then retell the story using your new vocabulary",
+    partATab: "Step 1 · Active Recall Sprint",
+    partBTab: "Step 2 · Keyword Retell & Notes",
+    shakyPriorityBadge: "Shaky Words First",
+    cardProgress: "{remaining} left · {cleared} / {total} cleared",
+    fillRecallHint:
+      "Use the sentence context and hint to recall the missing word aloud before revealing",
+    showFirstLetter: "First-Letter Hint",
+    revealAnswer: "Reveal Word",
+    stillShaky: "Still Shaky (Ask Again)",
+    gotItMastered: "Got It! (Mastered)",
+    sprintComplete: "Recall Sprint Cleared!",
+    sprintCompleteDesc:
+      "You actively recalled every target word. Now retell the article using them!",
+    continueToRetell: "Continue to Retell",
+    retellTitle: "Retell Using Core Vocabulary",
+    retellHint:
+      "Follow the story beats aloud and tap each keyword to hear it & check it off",
+    storyBeats: "Story Beats",
+    usedWordsCount: "{used} / {total} keywords used",
+    dolphinNotesTitle: "Dolphin Vocab Notes",
+    dolphinNotesDesc:
+      "A quick recap of key collocations, tricky words & memory hooks from this lesson",
+    finishCourse: "Finish Lesson",
+    celebrationTitle: "Awesome! Lesson Complete!",
+    celebrationDesc:
+      "You completed the full PET vocabulary warmup, guided reading, cloze, reading quiz, and active recall loop.",
+    statsMastered: "Words Mastered",
+    statsShakySaved: "Shaky Words Saved",
+    statsClozeScore: "Cloze Accuracy",
+    statsReadingScore: "Reading Accuracy",
+    practiceShakyCta: "Practice Shaky Words",
+    backToHome: "Back to My Courses",
+  },
+
+  // V1 -> V2 Upgrade
+  upgrade: {
+    bannerTitle: "Upgrade to PET Vocab Mode (V2)",
+    bannerDesc:
+      "Re-analyze this course for free to unlock PET Cloze tests, Word-in-Context drills, collocations & shaky-word tracking.",
+    upgradeButton: "Upgrade Free",
+    upgrading: "Upgrading course (~15–25s)...",
+    upgradeSuccess: "Upgraded! PET Vocab V2 is now active.",
+    upgradeError: "Upgrade failed. Please try again.",
+    confirmTitle: "Upgrade Course to PET Vocab V2",
+    confirmDesc:
+      "AI will re-analyze the article for free (0 credits) to generate PET Cloze, Word-in-Context MCQs, and collocations. Existing progress will safely adapt to the 5-module layout.",
+    badgeV2: "V2 PET",
+    badgeV1: "V1 Legacy",
+    batchUpgrade: "Upgrade All Legacy ({count})",
+    batchUpgrading: "Upgrading {current} / {total}...",
+  },
+
+  // Legacy Module 1: Objectives
   objectives: {
     title: "Learning Objectives",
     afterLearning: "After this lesson, you will be able to:",
   },
 
-  // Module 2: Listening
+  // Legacy Module 2: Listening
   listening: {
     title: "Listen to Full Article",
     playAll: "Play All",
@@ -124,7 +300,7 @@ export const en: Translations = {
     fast: "Fast",
   },
 
-  // Module 3: Analysis
+  // Legacy Module 3: Analysis
   analysis: {
     title: "Paragraph Analysis",
     paragraph: "Paragraph",
@@ -135,7 +311,7 @@ export const en: Translations = {
     stop: "Stop",
   },
 
-  // Module 4: Vocabulary
+  // Legacy Module 4: Vocabulary
   vocabulary: {
     title: "Vocabulary Learning",
     essential: "Essential",
@@ -147,7 +323,7 @@ export const en: Translations = {
     wordsReviewed: "words reviewed",
   },
 
-  // Module 5: Quiz
+  // Module 4: PET Reading Comprehension Quiz
   quiz: {
     title: "Comprehension Quiz",
     question: "Question",
@@ -169,10 +345,20 @@ export const en: Translations = {
       mainIdea: "Main Idea",
       detail: "Detail",
       vocabulary: "Vocabulary",
+      inference: "Inference",
+      attitudePurpose: "Attitude & Purpose",
+      cloze: "PET Cloze",
+      vocabInContext: "Word in Context",
     },
+    explanation: "Explanation",
+    evidenceInPassage: "Evidence in Passage",
+    highlightInArticle: "View Highlighted in Article",
+    petReadingTitle: "PET Reading Comprehension",
+    petReadingSubtitle:
+      "Cambridge PET Part 3 practice: main idea, detail, inference & writer's attitude",
   },
 
-  // Module 6: Reproduction
+  // Legacy Module 6: Reproduction
   reproduction: {
     title: "Content Reproduction",
     timeline: "Timeline Ordering",
@@ -255,7 +441,8 @@ export const en: Translations = {
     reorderCourses: "Reorder Courses",
     coverGradient: "Cover Color",
     deletePath: "Delete Path",
-    deletePathConfirm: "Are you sure you want to delete this learning path? Enrolled users will keep their course progress.",
+    deletePathConfirm:
+      "Are you sure you want to delete this learning path? Enrolled users will keep their course progress.",
     overallProgress: "Overall Progress",
     startPath: "Start Learning",
     continuePath: "Continue Learning",
@@ -268,7 +455,10 @@ export const en: Translations = {
     coursesCompleted: "Courses Completed",
     coursesInProgress: "In Progress",
     vocabularyClicked: "Vocabulary Reviewed",
-    quizAccuracy: "Quiz Accuracy by Type",
+    vocabMastered: "Vocab Mastered",
+    vocabShaky: "Shaky Words",
+    clozeAccuracy: "Cloze Accuracy",
+    quizAccuracy: "PET Accuracy by Question Type",
     accuracy: "Accuracy",
     mastery: "Mastery",
     vocabularyMastery: "Vocabulary Mastery by Level",
@@ -286,8 +476,30 @@ export const en: Translations = {
     allCourses: "All Courses",
     allCategories: "All Categories",
     flipCard: "Click to flip",
-    known: "Known",
+    known: "Mastered",
     learning: "Learning",
+    shaky: "Shaky",
+    mastered: "Mastered",
+    statusAll: "All Status",
+    shakyFilter: "Shaky",
+    masteredFilter: "Mastered",
+    learningFilter: "Learning",
+    shakyWords: "Shaky",
+    masteredWords: "Mastered",
+    masteryStatus: "Mastery Status",
+    shakyPriority: "Prioritize Shaky Words",
+    collocations: "Collocations",
+    memoryTip: "Memory Hook",
+    mistakesCount: "{count} mistakes",
+    markShaky: "Mark Shaky",
+    markMastered: "Mark Mastered",
+    quizTypes: {
+      definition: "Definition",
+      fillBlank: "Fill in the Blank",
+      translate: "Translation",
+      contextMeaning: "Word in Context",
+      collocation: "Collocation",
+    },
     noCourses: "No vocabulary yet",
     noCoursesDesc: "Join courses to see their vocabulary here for practice",
     totalWords: "Total Words",
@@ -334,14 +546,15 @@ export const en: Translations = {
     heroSubtitle:
       "Improve your English reading and listening with real-world content. All CEFR levels from A1 to C2.",
     heroNote:
-      "Paste an English article and turn it into a complete lesson with goals, listening, paragraph analysis, vocabulary, comprehension checks, and reproduction practice.",
+      "Paste an English article and turn it into a Cambridge PET-aligned lesson with core vocab warmup, guided reading, interactive cloze tests, word-in-context drills, comprehension, and active recall.",
     startLearning: "Start Learning",
     learnMore: "Learn More",
     readyToStart: "Ready to start your journey?",
     featuresTitle: "Features",
     whyChoose: "Why Choose Dolphin English?",
-    whyChooseDesc: "A modern approach to English learning with AI-powered tools and real-world content.",
-    version: "v1.0 Public Beta",
+    whyChooseDesc:
+      "A modern approach to English learning with AI-powered tools and real-world content.",
+    version: "v2.0 PET Vocab Edition",
     stats: {
       levels: "CEFR Levels",
       ai: "AI-Generated",
@@ -357,46 +570,65 @@ export const en: Translations = {
       "Dolphin English does more than translate. It turns real content into a rhythm you can listen to, read closely, practice, and retell.",
     flow: {
       importTitle: "Import real articles",
-      importDesc: "Paste text or upload an image, then use the content you actually want to read.",
-      analyzeTitle: "AI structures the lesson",
-      analyzeDesc: "Difficulty, key points, language notes, vocabulary tiers, and quizzes are generated automatically.",
-      practiceTitle: "Work through modules",
-      practiceDesc: "Move from goals to reproduction with a clear, resumable, trackable study flow.",
+      importDesc:
+        "Paste text or upload an image, then use the content you actually want to read.",
+      analyzeTitle: "AI builds a PET vocab lesson",
+      analyzeDesc:
+        "Core vocabulary, collocations, memory hooks, PET Cloze tests, context MCQs, and reading checks are generated automatically.",
+      practiceTitle: "Master words in 5 steps",
+      practiceDesc:
+        "Warmup → Guided Reading → PET Cloze → Reading Quiz → Active Recall so words truly stick.",
     },
     modulesLabel: "Course Structure",
-    modulesTitle: "Six modules for fully absorbing an article",
+    modulesTitle: "Five modules built for PET vocabulary & reading mastery",
     modulesDesc:
-      "Each lesson trains listening, close reading, language analysis, vocabulary transfer, comprehension, and output around the same article.",
+      "Skip tedious paragraph breakdowns — every lesson reinforces core words across warmup, interactive reading, PET cloze, comprehension, and active recall.",
     moduleDescriptions: {
-      objectives: "Know the target skills and language points before you begin.",
-      listening: "Listen through the full article to build context and rhythm.",
-      analysis: "Break down paragraphs, sentence patterns, expressions, and bilingual explanations.",
-      vocabulary: "Study words in essential, transferable, and extended tiers.",
+      warmup:
+        "Preview PET target words, collocations, and memory hooks — and flag shaky words early.",
+      reading:
+        "Listen and read the full passage, tapping any highlighted word for instant audio and meaning.",
+      cloze:
+        "Interactive Cambridge PET Part 5 cloze blanks plus word-in-context MCQs with coaching notes.",
+      comprehension:
+        "PET Part 3 main idea, detail, inference, and attitude questions with passage evidence.",
+      recall:
+        "Shaky-word active recall sprint followed by keyword retelling and Dolphin Vocab Notes.",
+      objectives:
+        "Know the target skills and language points before you begin.",
+      listening:
+        "Listen through the full article to build context and rhythm.",
+      analysis:
+        "Break down paragraphs, sentence patterns, expressions, and bilingual explanations.",
+      vocabulary:
+        "Study words in essential, transferable, and extended tiers.",
       quiz: "Check understanding through main idea, detail, and vocabulary questions.",
-      reproduction: "Practice output with ordering, keywords, and paraphrasing.",
+      reproduction:
+        "Practice output with ordering, keywords, and paraphrasing.",
     },
     quote: {
       text1: "To have another language",
       text2: "is to possess a second soul.",
     },
     startToday: "Start Today",
-    joinThousands: "Join thousands of learners improving their English skills with our AI-powered platform.",
+    joinThousands:
+      "Join thousands of learners improving their English skills with our AI-powered platform.",
     features: {
       daily: {
-        title: "30 Minutes a Day",
-        desc: "Short, effective lessons designed for busy schedules.",
+        title: "25 Minutes a Day",
+        desc: "Focused PET vocabulary & reading lessons built for daily habit.",
       },
       real: {
         title: "Real Articles",
-        desc: "Learn from actual news and stories, not boring textbooks.",
+        desc: "Learn from actual news and stories so words stick in context.",
       },
       level: {
-        title: "A1-C2 Levels",
-        desc: "Full CEFR coverage from beginner to advanced, meeting diverse learning needs.",
+        title: "A1-C2 & PET Ready",
+        desc: "Full CEFR coverage with authentic Cambridge PET (B1) exam tasks.",
       },
       ai: {
-        title: "AI Analysis",
-        desc: "Deep analysis of vocabulary and sentence structure.",
+        title: "AI Cloze & Context Drills",
+        desc: "Auto-generated PET cloze tests, word-in-context MCQs, and shaky-word review.",
       },
     },
   },
@@ -405,7 +637,8 @@ export const en: Translations = {
   pricing: {
     label: "Credit Pricing",
     title: "Use credits for AI course generation",
-    subtitle: "New users receive 60 free credits. AI course generation consumes credits; studying, reviewing, and revisiting generated lessons does not.",
+    subtitle:
+      "New users receive 60 free credits. AI course generation consumes credits; studying, reviewing, and revisiting generated lessons does not.",
     recommended: "Recommended",
     buyCredits: "Get Credits",
     highlights: [
@@ -422,22 +655,23 @@ export const en: Translations = {
       {
         value: "0",
         title: "Studying generated courses",
-        desc: "Listening, analysis, quizzes, and progress tracking stay free.",
+        desc: "Listening, cloze, quizzes, and progress tracking stay free.",
       },
     ],
     creditModelLabel: "Usage Rules",
     creditModelTitle: "Credits are spent only on AI generation",
-    creditModelDesc: "This keeps frequent study affordable: credits are used when creating new AI content, extra practice, or example sentences. Generated courses can be reviewed repeatedly.",
+    creditModelDesc:
+      "This keeps frequent study affordable: credits are used when creating new AI content, extra practice, or example sentences. Generated courses can be reviewed repeatedly.",
     usage: {
       course: {
         cost: "10 credits",
         title: "AI course generation",
-        desc: "Generate objectives, listening, analysis, vocabulary, quiz, and reproduction modules from one article.",
+        desc: "Generate vocab warmup, guided reading, PET cloze, reading comprehension, and active recall modules from one article.",
       },
       quiz: {
         cost: "3 credits",
         title: "Extra AI quiz",
-        desc: "Create a fresh personalized practice set from course vocabulary or mistakes.",
+        desc: "Create a fresh personalized practice set from course vocabulary or shaky words.",
       },
       sentences: {
         cost: "1 credit",
@@ -447,7 +681,8 @@ export const en: Translations = {
     },
     packagesLabel: "Credit Packs",
     packagesTitle: "From light trials to long-term study",
-    packagesDesc: "Credit packs are designed for on-demand purchase. This structure can validate user demand before payment integration.",
+    packagesDesc:
+      "Credit packs are designed for on-demand purchase. This structure can validate user demand before payment integration.",
     packages: {
       starter: {
         name: "Starter",
@@ -455,7 +690,12 @@ export const en: Translations = {
         price: "$3",
         credits: "100 credits, about 10 AI courses",
         featured: false,
-        features: ["For light users", "AI course generation", "Extra quizzes and examples", "Credits valid for 12 months"],
+        features: [
+          "For light users",
+          "AI course generation",
+          "Extra quizzes and examples",
+          "Credits valid for 12 months",
+        ],
       },
       growth: {
         name: "Growth",
@@ -463,7 +703,12 @@ export const en: Translations = {
         price: "$7",
         credits: "300 credits, about 30 AI courses",
         featured: true,
-        features: ["Lower cost per course", "For 5-7 articles per week", "Full learning history support", "Credits valid for 12 months"],
+        features: [
+          "Lower cost per course",
+          "For 5-7 articles per week",
+          "Full learning history support",
+          "Credits valid for 12 months",
+        ],
       },
       pro: {
         name: "Pro",
@@ -471,16 +716,24 @@ export const en: Translations = {
         price: "$14",
         credits: "800 credits, about 80 AI courses",
         featured: false,
-        features: ["Best credit value", "Batch course generation", "Long-term study reserve", "Credits valid for 12 months"],
+        features: [
+          "Best credit value",
+          "Batch course generation",
+          "Long-term study reserve",
+          "Credits valid for 12 months",
+        ],
       },
     },
     notes: {
       rolloverTitle: "Clear credit validity",
-      rolloverDesc: "Purchased credits are valid for 12 months, and credits closest to expiry are used first.",
+      rolloverDesc:
+        "Purchased credits are valid for 12 months, and credits closest to expiry are used first.",
       transparentTitle: "Confirm before spending",
-      transparentDesc: "Before generating AI content, users see the expected credit cost and confirm generation.",
+      transparentDesc:
+        "Before generating AI content, users see the expected credit cost and confirm generation.",
       freeTitle: "Free study remains free",
-      freeDesc: "Public courses, generated courses, and daily learning progress do not cost extra credits.",
+      freeDesc:
+        "Public courses, generated courses, and daily learning progress do not cost extra credits.",
     },
   },
 
@@ -502,6 +755,9 @@ export const en: Translations = {
     totalPublicCourses: "Public Courses",
     totalPaths: "Learning Paths",
     totalEnrollments: "Total Enrollments",
+    format: "Format",
+    upgradeToV2: "Upgrade V2",
+    upgrading: "Upgrading...",
   },
 
   // Footer

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui";
 import {
+    AwardIcon,
     BarChart3Icon,
     BookAIcon,
     BookOpenIcon,
@@ -13,16 +14,16 @@ import {
     FileTextIcon,
     GithubIcon,
     LinkedinIcon,
-    MessageSquareIcon,
+    PuzzleIcon,
     RocketIcon,
     RouteIcon,
     SparklesIcon,
     SpeakerIcon,
-    TargetIcon,
     TrendingUpIcon,
     TwitterIcon,
     FacebookIcon,
 } from "@/components/ui/Icons";
+import { MODULE_TIMES } from "@/lib/constants";
 
 interface LandingPageProps {
     onStart: () => void;
@@ -31,8 +32,10 @@ interface LandingPageProps {
 export function LandingPage({ onStart }: LandingPageProps) {
     const { t } = useI18n();
 
+    const totalMinutes = MODULE_TIMES.reduce((a, b) => a + b, 0);
+
     const proofPoints = [
-        { value: "30", label: t.landing.proof.time },
+        { value: String(totalMinutes), label: t.landing.proof.time },
         { value: "6", label: t.landing.stats.levels },
         { value: "A1-C2", label: t.landing.proof.range },
     ];
@@ -56,12 +59,11 @@ export function LandingPage({ onStart }: LandingPageProps) {
     ];
 
     const modules = [
-        { title: t.modules.objectives, desc: t.landing.moduleDescriptions.objectives, icon: <TargetIcon className="h-5 w-5" /> },
-        { title: t.modules.listening, desc: t.landing.moduleDescriptions.listening, icon: <SpeakerIcon className="h-5 w-5" /> },
-        { title: t.modules.analysis, desc: t.landing.moduleDescriptions.analysis, icon: <BookOpenIcon className="h-5 w-5" /> },
-        { title: t.modules.vocabulary, desc: t.landing.moduleDescriptions.vocabulary, icon: <BookAIcon className="h-5 w-5" /> },
-        { title: t.modules.quiz, desc: t.landing.moduleDescriptions.quiz, icon: <CheckCircleIcon className="h-5 w-5" /> },
-        { title: t.modules.reproduction, desc: t.landing.moduleDescriptions.reproduction, icon: <MessageSquareIcon className="h-5 w-5" /> },
+        { title: t.modules.warmup, desc: t.landing.moduleDescriptions.warmup, icon: <BookAIcon className="h-5 w-5" /> },
+        { title: t.modules.reading, desc: t.landing.moduleDescriptions.reading, icon: <SpeakerIcon className="h-5 w-5" /> },
+        { title: t.modules.cloze, desc: t.landing.moduleDescriptions.cloze, icon: <PuzzleIcon className="h-5 w-5" /> },
+        { title: t.modules.comprehension, desc: t.landing.moduleDescriptions.comprehension, icon: <CheckCircleIcon className="h-5 w-5" /> },
+        { title: t.modules.recall, desc: t.landing.moduleDescriptions.recall, icon: <AwardIcon className="h-5 w-5" /> },
     ];
 
     const outcomes = [

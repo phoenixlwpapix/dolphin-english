@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { GEMINI_MODEL } from "@/lib/constants";
 
 export const maxDuration = 15;
 
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     }
 
     const { output } = await generateText({
-      model: google("gemini-3.5-flash"),
+      model: google(GEMINI_MODEL),
       output: Output.object({ schema: sentenceResponseSchema }),
       prompt: `Generate 2 natural English example sentences using the word "${word}" (meaning: ${definition || "N/A"}).
 

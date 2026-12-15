@@ -452,35 +452,35 @@ function CourseCreationLoader({ mode, language }: { mode: 'text' | 'image'; lang
     const stepsZH = [
         mode === 'image' ? '正在使用 OCR 提取图片中的文字...' : '正在准备提交课文内容...',
         '正在连接 AI 引擎 (Gemini 3.5 Flash)...',
-        '深度解析中：分段切片与双语互译...',
-        '词汇精练中：提取核心词汇与背景要点...',
-        '智能出题中：生成阅读理解及双语详细解析...',
-        '正在收尾：写入云端数据库并初始化学习进度...',
+        '词汇精析中：提取 PET 核心词、固定搭配与记忆窍门...',
+        '考题设计中：生成 PET Part 5 完形填空与语境选词义...',
+        '阅读出题中：生成 PET Part 3 阅读理解与双语解析...',
+        '正在收尾：写入云端数据库并初始化 5 模块进度...',
     ]
 
     const stepsEN = [
         mode === 'image' ? 'Extracting text from image via OCR...' : 'Preparing text content...',
         'Connecting to AI engine (Gemini 3.5 Flash)...',
-        'Analyzing paragraphs & generating bilingual translations...',
-        'Extracting key vocabulary & language points...',
-        'Generating comprehension quiz & bilingual explanations...',
-        'Finalizing: Saving to cloud & initializing progress...',
+        'Extracting PET core vocabulary, collocations & memory hooks...',
+        'Crafting PET Part 5 Cloze test & Word-in-Context MCQs...',
+        'Building PET Part 3 reading comprehension & bilingual notes...',
+        'Finalizing: Saving to cloud & initializing 5-module progress...',
     ]
 
     const tipsZH = [
-        '💡 学习小贴士：在课文阅读中，点击任意生词可直接查看双语释义，并能一键加入词汇本复习。',
-        '💡 学习小贴士：AI 会将词汇自动分类为“核心词汇”、“可迁移词汇”与“拓展词汇”，方便你分级突破。',
-        '💡 学习小贴士：每个课程完成后，花 5 分钟在“词汇练习”中进行一次 AI 测验，核心词汇记忆度翻倍！',
-        '💡 学习小贴士：Dolphin English 采用手写笔记本美学设计，你可以随时切换中英双语或专注纯英模式。',
-        '💡 学习小贴士：每天学满 30 分钟，即可在“学习分析”仪表盘中成功点亮当天的日历格子。',
+        '学习小贴士：在「沉浸阅读」中点击任意高亮词，可随时听发音、看搭配并一键标为「容易忘」。',
+        '学习小贴士：PET 完形填空答错的词会自动加入「容易忘」清单，在第 5 关优先强化记忆！',
+        '学习小贴士：每个核心词都会在预习、精读、完形、语境题和主动回忆中反复出现 4–5 次。',
+        '学习小贴士：学完一篇文章后，去「词汇练习」筛选「容易忘」做一轮 AI 语境测验，记住不遗忘！',
+        '学习小贴士：在「学习分析」中可以按 PET 题型查看完形填空、语境词义和阅读理解的正确率。',
     ]
 
     const tipsEN = [
-        '💡 Tip: Click any unfamiliar word in the text to see definitions and save it to your vocabulary book.',
-        '💡 Tip: Vocabulary is classified into Essential, Transferable, and Extended categories to help you focus.',
-        '💡 Tip: Taking a 5-minute AI Quiz after each course can double your long-term word retention!',
-        '💡 Tip: You can toggle between bilingual display and English-only mode in the settings panel.',
-        '💡 Tip: Complete 30 minutes of study daily to light up your activity heatmap in the Analytics tab.',
+        'Tip: Tap any highlighted word during Guided Reading for instant audio, collocations & shaky tracking.',
+        'Tip: Missed words in PET Cloze are automatically flagged as Shaky for your Module 5 Recall Sprint!',
+        'Tip: Every target word gets 4–5 active touchpoints across warmup, reading, cloze, and recall.',
+        'Tip: Filter by "Shaky" in the Vocabulary tab anytime to drill words you tend to forget.',
+        'Tip: Track your PET Cloze, Word-in-Context, and Reading accuracy in the Analytics dashboard.',
     ]
 
     const steps = language === 'zh' ? stepsZH : stepsEN

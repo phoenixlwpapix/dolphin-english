@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { CheckIcon } from './Icons'
 
 interface ProgressBarProps {
     value: number // 0-100
@@ -64,7 +64,7 @@ interface ModuleStepsProps {
 export function ModuleSteps({
     currentModule,
     completedModules,
-    totalModules = 6,
+    totalModules = 5,
     onModuleClick,
     moduleNames,
     moduleTimes,
@@ -74,8 +74,9 @@ export function ModuleSteps({
 
     // Calculate the highest module the user can access
     // Users can access all completed modules plus the next one (maxCompleted + 1)
-    const maxCompleted = completedModules.length > 0 ? Math.max(...completedModules) : 0
-    const maxReachedModule = maxCompleted + 1
+    const validCompleted = completedModules.filter((m) => m >= 1 && m <= totalModules)
+    const maxCompleted = validCompleted.length > 0 ? Math.max(...validCompleted) : 0
+    const maxReachedModule = Math.min(totalModules, maxCompleted + 1)
 
     return (
         <div className={`flex w-full ${isVertical ? 'flex-col gap-4' : 'items-center justify-between'}`}>
@@ -87,36 +88,36 @@ export function ModuleSteps({
                 return (
                     <div
                         key={moduleNum}
-                        className={`${!isVertical ? 'module-step' : ''} flex ${isVertical ? 'flex-row items-center gap-3 w-full' : 'flex-col items-center flex-1'}`}
+                        className={`${!isVertical ? `module-step ${isCompleted ? 'completed' : ''}` : ''} flex ${isVertical ? 'flex-row items-center gap-3 w-full' : 'flex-col items-center flex-1'}`}
                     >
                         <button
                             onClick={() => isAccessible && onModuleClick?.(moduleNum)}
                             disabled={!isAccessible}
                             className={`
                 ${isVertical ? 'w-10 h-10 text-base' : 'w-12 h-12 text-lg'} 
-                rounded-lg flex items-center justify-center
+                rounded-lg flex items-center justify-center shrink-0
                 font-bold transition-all duration-200
                 ${isCompleted
-                                    ? 'bg-secondary text-white completed hover:scale-105'
+                                    ? 'bg-success text-white hover:scale-105 cursor-pointer'
                                     : isCurrent
-                                        ? 'bg-primary text-white scale-110'
+                                        ? 'bg-accent text-white scale-110 cursor-pointer'
                                         : isAccessible
-                                            ? 'bg-surface text-foreground border-4 border-muted hover:border-primary-300 hover:scale-105'
+                                            ? 'bg-surface text-foreground border-2 border-border hover:border-accent hover:scale-105 cursor-pointer'
                                             : 'bg-muted text-muted-foreground opacity-50 cursor-not-allowed'
                                 }
               `}
                             aria-label={`${moduleNames[moduleNum - 1] || `Module ${moduleNum}`}${isCompleted ? ' (completed)' : isCurrent ? ' (current)' : ''}`}
                         >
                             {isCompleted ? (
-                                <Check className="w-5 h-5" />
+                                <CheckIcon className="w-5 h-5" />
                             ) : (
                                 moduleNum
                             )}
                         </button>
                         <span
                             className={`
-                                ${isVertical ? 'text-left text-sm' : 'mt-2 text-xs text-center max-w-[80px] truncate hidden sm:block'}
-                                ${isCurrent ? 'text-primary-600 font-medium' : 'text-muted-foreground'}
+                                ${isVertical ? 'text-left text-sm' : 'mt-2 text-xs text-center max-w-[88px] truncate hidden sm:block'}
+                                ${isCurrent ? 'text-accent font-semibold' : 'text-muted-foreground'}
                             `}
                         >
                             {moduleNames[moduleNum - 1]}

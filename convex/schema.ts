@@ -2,74 +2,9 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
 
-// Bilingual learning objective validator
-const bilingualObjectiveValidator = v.object({
-  en: v.string(),
-  zh: v.string(),
-});
+export const TOTAL_MODULES = 5;
 
-const languagePointValidator = v.object({
-  point: v.string(),
-  explanation: v.string(),
-  explanationZH: v.string(),
-  example: v.string(),
-});
-
-const paragraphValidator = v.object({
-  index: v.number(),
-  text: v.string(),
-  summary: v.string(),
-  summaryZH: v.string(),
-  languagePoints: v.array(languagePointValidator),
-});
-
-const vocabularyValidator = v.object({
-  word: v.string(),
-  pronunciation: v.string(),
-  definition: v.string(),
-  definitionCN: v.optional(v.string()),
-  originalSentence: v.string(),
-  category: v.union(
-    v.literal("essential"),
-    v.literal("transferable"),
-    v.literal("extended"),
-  ),
-});
-
-const quizQuestionValidator = v.object({
-  id: v.string(),
-  type: v.union(
-    v.literal("main-idea"),
-    v.literal("detail"),
-    v.literal("vocabulary"),
-  ),
-  question: v.string(),
-  options: v.array(v.string()),
-  correctAnswer: v.number(),
-  sourceReference: v.string(),
-});
-
-const courseAnalysisValidator = v.object({
-  learningObjectives: v.array(bilingualObjectiveValidator),
-  paragraphs: v.array(paragraphValidator),
-  vocabulary: v.array(vocabularyValidator),
-  quizQuestions: v.array(quizQuestionValidator),
-  dolphinSummary: v.optional(v.string()),
-  dolphinSummaryEN: v.optional(v.string()),
-});
-
-const quizResultValidator = v.object({
-  questionId: v.string(),
-  selectedAnswer: v.number(),
-  isCorrect: v.boolean(),
-});
-
-const moduleCompletionValidator = v.object({
-  moduleNumber: v.number(),
-  completedAt: v.number(),
-});
-
-const difficultyValidator = v.union(
+export const difficultyValidator = v.union(
   v.literal("A1"),
   v.literal("A2"),
   v.literal("B1"),
@@ -80,7 +15,167 @@ const difficultyValidator = v.union(
 
 export const CEFR_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
-export { difficultyValidator };
+// Bilingual learning objective validator
+export const bilingualObjectiveValidator = v.object({
+  en: v.string(),
+  zh: v.string(),
+});
+
+// Legacy V1 paragraph validators (kept optional for zero-downtime compatibility)
+export const languagePointValidator = v.object({
+  point: v.string(),
+  explanation: v.string(),
+  explanationZH: v.string(),
+  example: v.string(),
+});
+
+export const paragraphValidator = v.object({
+  index: v.number(),
+  text: v.string(),
+  summary: v.string(),
+  summaryZH: v.string(),
+  languagePoints: v.array(languagePointValidator),
+});
+
+export const vocabularyValidator = v.object({
+  word: v.string(),
+  pronunciation: v.string(),
+  definition: v.string(),
+  definitionCN: v.optional(v.string()),
+  originalSentence: v.string(),
+  category: v.union(
+    v.literal("essential"),
+    v.literal("transferable"),
+    v.literal("extended"),
+  ),
+  // V2 PET vocabulary retention fields
+  partOfSpeech: v.optional(v.string()),
+  cefrLevel: v.optional(difficultyValidator),
+  collocations: v.optional(v.array(v.string())),
+  memoryTip: v.optional(v.string()),
+  memoryTipZH: v.optional(v.string()),
+  synonyms: v.optional(v.array(v.string())),
+});
+
+export const clozeSkillValidator = v.union(
+  v.literal("collocation"),
+  v.literal("meaning"),
+  v.literal("phrasal-verb"),
+  v.literal("grammar-link"),
+);
+
+export const clozeBlankValidator = v.object({
+  number: v.number(),
+  options: v.array(v.string()),
+  correctAnswer: v.number(),
+  targetWord: v.string(),
+  testedSkill: clozeSkillValidator,
+  explanation: v.string(),
+  explanationZH: v.string(),
+});
+
+export const clozeTestValidator = v.object({
+  title: v.optional(v.string()),
+  instructionEn: v.string(),
+  instructionZh: v.string(),
+  passage: v.string(),
+  blanks: v.array(clozeBlankValidator),
+});
+
+export const vocabContextStyleValidator = v.union(
+  v.literal("synonym"),
+  v.literal("definition"),
+  v.literal("usage-match"),
+);
+
+export const vocabInContextQuestionValidator = v.object({
+  id: v.string(),
+  targetWord: v.string(),
+  sentence: v.string(),
+  questionEn: v.string(),
+  questionZh: v.string(),
+  questionStyle: vocabContextStyleValidator,
+  options: v.array(v.string()),
+  correctAnswer: v.number(),
+  explanation: v.string(),
+  explanationZH: v.string(),
+});
+
+export const quizQuestionValidator = v.object({
+  id: v.string(),
+  type: v.union(
+    v.literal("main-idea"),
+    v.literal("detail"),
+    v.literal("inference"),
+    v.literal("attitude-purpose"),
+    v.literal("vocabulary"),
+  ),
+  question: v.string(),
+  options: v.array(v.string()),
+  correctAnswer: v.number(),
+  sourceReference: v.string(),
+  explanation: v.optional(v.string()),
+  explanationZH: v.optional(v.string()),
+});
+
+export const retellBeatValidator = v.object({
+  order: v.number(),
+  cueEn: v.string(),
+  cueZh: v.string(),
+  keywords: v.array(v.string()),
+});
+
+export const courseAnalysisValidator = v.object({
+  schemaVersion: v.optional(v.number()),
+  learningObjectives: v.array(bilingualObjectiveValidator),
+  paragraphs: v.optional(v.array(paragraphValidator)),
+  vocabulary: v.array(vocabularyValidator),
+  clozeTest: v.optional(clozeTestValidator),
+  vocabInContext: v.optional(v.array(vocabInContextQuestionValidator)),
+  quizQuestions: v.array(quizQuestionValidator),
+  retellPrompts: v.optional(v.array(retellBeatValidator)),
+  dolphinSummary: v.optional(v.string()),
+  dolphinSummaryEN: v.optional(v.string()),
+});
+
+export const quizResultValidator = v.object({
+  questionId: v.string(),
+  selectedAnswer: v.number(),
+  isCorrect: v.boolean(),
+});
+
+export const clozeResultValidator = v.object({
+  blankNumber: v.number(),
+  selectedAnswer: v.number(),
+  isCorrect: v.boolean(),
+  targetWord: v.string(),
+});
+
+export const vocabContextResultValidator = v.object({
+  questionId: v.string(),
+  targetWord: v.string(),
+  selectedAnswer: v.number(),
+  isCorrect: v.boolean(),
+});
+
+export const vocabMasteryStatusValidator = v.union(
+  v.literal("learning"),
+  v.literal("shaky"),
+  v.literal("mastered"),
+);
+
+export const vocabMasteryStateValidator = v.object({
+  word: v.string(),
+  status: vocabMasteryStatusValidator,
+  mistakes: v.number(),
+  correctCount: v.number(),
+  lastReviewedAt: v.number(),
+});
+
+export const moduleCompletionValidator = v.object({
+  moduleNumber: v.number(),
+  completedAt: v.number(),
+});
 
 export default defineSchema({
   ...authTables,
@@ -142,6 +237,9 @@ export default defineSchema({
     moduleCompletions: v.optional(v.array(moduleCompletionValidator)),
     lastStudiedAt: v.optional(v.number()),
     quizResults: v.array(quizResultValidator),
+    clozeResults: v.optional(v.array(clozeResultValidator)),
+    vocabContextResults: v.optional(v.array(vocabContextResultValidator)),
+    vocabStates: v.optional(v.array(vocabMasteryStateValidator)),
     vocabularyClicks: v.array(v.string()),
   })
     .index("by_courseId", ["courseId"])

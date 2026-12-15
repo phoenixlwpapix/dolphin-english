@@ -64,6 +64,16 @@ import {
   Moon,
   Menu,
   ChevronUp,
+  Bookmark,
+  Puzzle,
+  Eye,
+  EyeOff,
+  Award,
+  CircleHelp,
+  Flag,
+  RefreshCw,
+  ArrowRight,
+  Filter,
   LucideProps,
 } from "lucide-react";
 
@@ -395,5 +405,55 @@ export function MenuIcon(props: IconProps) {
 /** Chevron up icon for dropdown collapse */
 export function ChevronUpIcon(props: IconProps) {
   return <ChevronUp {...props} />;
+}
+
+/** Bookmark icon for saving/marking shaky vocabulary words */
+export function BookmarkIcon(props: IconProps) {
+  return <Bookmark {...props} />;
+}
+
+/** Puzzle icon for PET Cloze test module */
+export function PuzzleIcon(props: IconProps) {
+  return <Puzzle {...props} />;
+}
+
+/** Eye icon for showing inline highlights or revealing recall answers */
+export function EyeIcon(props: IconProps) {
+  return <Eye {...props} />;
+}
+
+/** Eye off icon for hiding inline highlights or hints */
+export function EyeOffIcon(props: IconProps) {
+  return <EyeOff {...props} />;
+}
+
+/** Award icon for mastery milestones and lesson completion */
+export function AwardIcon(props: IconProps) {
+  return <Award {...props} />;
+}
+
+/** Help circle icon for contextual hints and PET coaching tips */
+export function HelpCircleIcon(props: IconProps) {
+  return <CircleHelp {...props} />;
+}
+
+/** Flag icon for flagging shaky/easy-to-forget vocabulary */
+export function FlagIcon(props: IconProps) {
+  return <Flag {...props} />;
+}
+
+/** RefreshCw icon for upgrading/re-analyzing legacy courses */
+export function RefreshCwIcon(props: IconProps) {
+  return <RefreshCw {...props} />;
+}
+
+/** ArrowRight icon for step progression CTAs */
+export function ArrowRightIcon(props: IconProps) {
+  return <ArrowRight {...props} />;
+}
+
+/** Filter icon for vocabulary status filtering */
+export function FilterIcon(props: IconProps) {
+  return <Filter {...props} />;
 }
 

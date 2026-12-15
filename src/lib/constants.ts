@@ -1,6 +1,10 @@
-export const TOTAL_MODULES = 6
+export const GEMINI_MODEL = "gemini-4-hydrogen"
 
-export const MODULE_TIMES = [2, 6, 12, 5, 5, 2] // in minutes
+export const TOTAL_MODULES = 5
+
+export const LEGACY_TOTAL_MODULES = 6
+
+export const MODULE_TIMES = [4, 6, 7, 5, 4] // in minutes (26 min total)
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const
 
