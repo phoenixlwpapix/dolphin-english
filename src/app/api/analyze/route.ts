@@ -8,7 +8,7 @@ export const maxDuration = 60;
 const MAX_ARTICLE_CHARS = 20000;
 const allowedDifficulties = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_LIMIT_MAX_REQUESTS = 30;
 
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 

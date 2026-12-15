@@ -171,28 +171,54 @@ export function AdminView({
     }
   }
 
-  async function upgradeSingleCourse(target: UpgradeCourseTarget) {
-    setUpgradingCourseId(target.id);
-    setUpgradeNotice(null);
-    try {
+  const sleep = (ms: number) =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, ms);
+    });
+
+  async function analyzeCourseWithRetry(
+    content: string,
+    difficulty: string,
+    maxRetries = 2,
+  ): Promise<CourseAnalysis> {
+    let attempt = 0;
+    while (true) {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: target.content,
-          difficulty: target.difficulty,
+          text: content,
+          difficulty,
           isPublic: true,
         }),
       });
 
+      if (response.status === 429 && attempt < maxRetries) {
+        attempt++;
+        await sleep(5000);
+        continue;
+      }
+
       if (!response.ok) {
-        throw new Error("Analysis request failed");
+        throw new Error(`Analysis request failed (${response.status})`);
       }
 
       const data = (await response.json()) as { analyzedData: CourseAnalysis };
+      return data.analyzedData;
+    }
+  }
+
+  async function upgradeSingleCourse(target: UpgradeCourseTarget) {
+    setUpgradingCourseId(target.id);
+    setUpgradeNotice(null);
+    try {
+      const analyzedData = await analyzeCourseWithRetry(
+        target.content,
+        target.difficulty,
+      );
       await updateAnalysis({
         id: target.id,
-        analyzedData: data.analyzedData,
+        analyzedData,
         resetProgress: false,
       });
 
@@ -229,26 +255,23 @@ export function AdminView({
       setUpgradingCourseId(course._id);
 
       try {
-        const response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: course.content,
-            difficulty: course.difficulty,
-            isPublic: true,
-          }),
-        });
-        if (!response.ok) throw new Error("Analysis failed");
-        const data = (await response.json()) as { analyzedData: CourseAnalysis };
+        const analyzedData = await analyzeCourseWithRetry(
+          course.content,
+          course.difficulty,
+        );
         await updateAnalysis({
           id: course._id,
-          analyzedData: data.analyzedData,
+          analyzedData,
           resetProgress: false,
         });
         succeeded++;
       } catch (err) {
         console.error(`Batch upgrade failed for ${course._id}:`, err);
         failed++;
+      }
+
+      if (i < queue.length - 1) {
+        await sleep(500);
       }
     }
 
