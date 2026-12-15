@@ -67,6 +67,16 @@ export interface Translations {
     aiCourseCost: string;
     insufficientCredits: string;
     adminCreditsFree: string;
+    convertingImages: string;
+    pageBadge: string;
+    addMorePages: string;
+    maxPagesReached: string;
+    moveEarlier: string;
+    moveLater: string;
+    removePage: string;
+    reorderHint: string;
+    unsupportedImage: string;
+    imageProcessFailed: string;
   };
   course: {
     module: string;
@@ -686,7 +696,7 @@ export const zh: Translations = {
     textTab: "粘贴文字",
     imageTab: "上传图片",
     textPlaceholder: "在此粘贴英文文章（建议350-600词）...",
-    imageDropzone: "拖拽图片到此处，或点击选择",
+    imageDropzone: "支持 PNG、JPG、WebP 及苹果 HEIC/HEIF 照片，一次最多 5 页",
     analyzing: "正在生成 PET 词汇课程...",
     wordCount: "词数",
     recommended: "推荐范围：350-600词",
@@ -696,12 +706,22 @@ export const zh: Translations = {
     publicCourse: "公开课程",
     privateCourse: "仅我的课程",
     clickToChange: "点击更换",
-    clickOrDrop: "点击上传或拖拽文件至此",
+    clickOrDrop: "点击上传或拖拽多页图片至此",
     difficultyLabel: "难度",
     difficultyAuto: "自动检测",
     aiCourseCost: "本次 AI 生成课程将扣除 {cost} 点，当前余额 {balance} 点。",
     insufficientCredits: "点数不足：生成课程需要 {cost} 点，当前余额 {balance} 点。",
     adminCreditsFree: "管理员生成课程不扣点数。",
+    convertingImages: "正在转换并优化图片（支持苹果 HEIC）...",
+    pageBadge: "第 {num} 页",
+    addMorePages: "添加更多页面 ({count}/{max})",
+    maxPagesReached: "最多支持一次上传 {max} 页图片",
+    moveEarlier: "前移一页",
+    moveLater: "后移一页",
+    removePage: "移除此页",
+    reorderHint: "按阅读顺序排列，跨页段落将自动无缝拼接",
+    unsupportedImage: "不支持的文件格式，请选择图片或苹果 HEIC 照片",
+    imageProcessFailed: "图片处理失败，请重试或换一张图片",
   },
 
   // Course Learning

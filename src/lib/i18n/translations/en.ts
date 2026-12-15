@@ -63,7 +63,7 @@ export const en: Translations = {
     imageTab: "Upload Image",
     textPlaceholder:
       "Paste your English article here (350-600 words recommended)...",
-    imageDropzone: "Drop image here or click to select",
+    imageDropzone: "Supports PNG, JPG, WebP & Apple HEIC/HEIF photos (up to 5 pages)",
     analyzing: "Generating PET vocab course...",
     wordCount: "Word count",
     recommended: "Recommended: 350-600 words",
@@ -73,7 +73,7 @@ export const en: Translations = {
     publicCourse: "Public Course",
     privateCourse: "My Course Only",
     clickToChange: "Click to change",
-    clickOrDrop: "Click to upload or drag and drop",
+    clickOrDrop: "Click to upload or drag & drop pages",
     difficultyLabel: "Difficulty",
     difficultyAuto: "Auto Detect",
     aiCourseCost:
@@ -81,6 +81,16 @@ export const en: Translations = {
     insufficientCredits:
       "Not enough credits: generating a course needs {cost} credits. Current balance: {balance}.",
     adminCreditsFree: "Admins can generate courses without spending credits.",
+    convertingImages: "Converting & optimizing images (Apple HEIC supported)...",
+    pageBadge: "Page {num}",
+    addMorePages: "Add more pages ({count}/{max})",
+    maxPagesReached: "Up to {max} pages per course",
+    moveEarlier: "Move earlier",
+    moveLater: "Move later",
+    removePage: "Remove page",
+    reorderHint: "Ordered left-to-right; cross-page paragraphs are stitched automatically",
+    unsupportedImage: "Unsupported file format. Please choose an image or Apple HEIC photo.",
+    imageProcessFailed: "Failed to process image. Please try again.",
   },
 
   // Course Learning
